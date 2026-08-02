@@ -1,3 +1,7 @@
+node_modules/
+*.bak
+.env
+
 # local canopy harness — never ship
 *REFERENCE*.md
 *-reference.md
@@ -6,5 +10,4 @@ init.sh
 MEMORY.md
 CLAUDE.md
 .claude/
-node_modules/
 .DS_Store
