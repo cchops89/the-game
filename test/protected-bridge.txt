@@ -1,0 +1,36 @@
+    // ==================== PLATFORM BRIDGE (PROTECTED) ====================
+    // Talks to the page that hosts this game. Do not edit this section: the checks compare it byte-for-byte.
+    const BRIDGE = (() => {
+        const embedded = window.parent !== window;
+        const store = {};
+        const initFns = [];
+        let local = null;
+        if (!embedded) {
+            try { local = window.localStorage; local.getItem('evo_store_v1'); } catch (e) { local = null; }
+            if (local) {
+                try { Object.assign(store, JSON.parse(local.getItem('evo_store_v1') || '{}')); } catch (e) {}
+            }
+        }
+        function send(msg) { if (embedded) window.parent.postMessage(msg, '*'); }
+        window.addEventListener('message', e => {
+            if (!embedded || e.source !== window.parent) return;
+            const d = e.data;
+            if (!d || d.type !== 'evo:init') return;
+            if (d.store && typeof d.store === 'object') Object.assign(store, d.store);
+            initFns.forEach(fn => { try { fn(); } catch (err) { console.error(err); } });
+        });
+        const api = {
+            embedded,
+            get(key, fallback) { return Object.prototype.hasOwnProperty.call(store, key) ? store[key] : fallback; },
+            set(key, value) {
+                store[key] = value;
+                if (local) { try { local.setItem('evo_store_v1', JSON.stringify(store)); } catch (e) {} }
+                send({ type: 'evo:store', key: String(key), value });
+            },
+            onInit(fn) { initFns.push(fn); if (!embedded) setTimeout(fn, 0); },
+            progress(time, score) { send({ type: 'evo:progress', time, score }); },
+            runEnd(stats) { send({ type: 'evo:run', stats }); }
+        };
+        send({ type: 'evo:ready', version: GAME_VERSION });
+        return api;
+    })();

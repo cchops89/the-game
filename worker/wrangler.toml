@@ -1,0 +1,18 @@
+name = "arena-submissions"
+main = "index.js"
+compatibility_date = "2025-09-01"
+
+[vars]
+GITHUB_REPO = "cchops89/the-game"
+ALLOWED_ORIGINS = "https://cchops89.github.io"
+
+# Create once:  npx wrangler@3 d1 create the-game-evo   -> paste the id below
+# Then:         npx wrangler@3 d1 execute the-game-evo --remote --file schema.sql
+[[d1_databases]]
+binding = "DB"
+database_name = "the-game-evo"
+database_id = "REPLACE_WITH_D1_ID"
+
+# Secrets (never in this file):
+#   npx wrangler@3 secret put GITHUB_TOKEN   # fine-grained PAT: Issues read/write on cchops89/the-game only
+#   npx wrangler@3 secret put SALT           # any long random string; hashes player IPs

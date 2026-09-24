@@ -11,3 +11,5 @@ MEMORY.md
 CLAUDE.md
 .claude/
 .DS_Store
+test/out/
+.wrangler/

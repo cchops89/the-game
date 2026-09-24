@@ -1,17 +1,22 @@
 {
-  "name": "arena-survivor-game",
+  "name": "the-game",
   "version": "1.0.0",
-  "main": "index.js",
   "scripts": {
-    "mutate": "node mutate.js --github",
-    "mutate:dry": "node mutate.js --github --dry-run",
-    "collect": "node mutate.js --collect"
+    "check": "node test/check.js",
+    "check:shell": "node test/shell.js",
+    "check:worker": "node test/worker.js",
+    "mutate": "node mutate.js",
+    "mutate:dry": "node mutate.js --dry-run --no-push",
+    "serve": "python3 -m http.server 8123"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "description": "",
+  "description": "$GAME - the game that evolves",
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.72.1"
+    "@anthropic-ai/sdk": "^0.128.0"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.63.0"
   }
 }

@@ -1,0 +1,28 @@
+{
+  "schedule": { "hourUTC": 17, "cadence": "daily" },
+  "paused": false,
+  "current": "v0.01",
+  "mutations": 0,
+  "versions": [
+    {
+      "v": "v0.00",
+      "type": "MAJOR",
+      "title": "the seed",
+      "summary": "a circle that shoots. the arena. the beginning of something.",
+      "date": "2026-01-31",
+      "by": "human",
+      "credits": [],
+      "file": "versions/v0.00.html"
+    },
+    {
+      "v": "v0.01",
+      "type": "MINOR",
+      "title": "the seed, sharpened",
+      "summary": "four weapons that evolve, five enemy types, a boss every 2:30, and a bot that plays every build before it ships.",
+      "date": "2026-09-23",
+      "by": "human",
+      "credits": [],
+      "file": "versions/v0.01.html"
+    }
+  ]
+}

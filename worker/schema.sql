@@ -1,0 +1,33 @@
+CREATE TABLE IF NOT EXISTS runs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    ts INTEGER NOT NULL,
+    v TEXT NOT NULL,
+    player TEXT NOT NULL,
+    time INTEGER NOT NULL,
+    kills INTEGER,
+    level INTEGER,
+    score INTEGER,
+    cause TEXT,
+    build TEXT
+);
+CREATE INDEX IF NOT EXISTS runs_v ON runs (v, id);
+
+CREATE TABLE IF NOT EXISTS votes (
+    issue INTEGER NOT NULL,
+    voter TEXT NOT NULL,
+    ts INTEGER NOT NULL,
+    PRIMARY KEY (issue, voter)
+);
+
+CREATE TABLE IF NOT EXISTS ideas (
+    n INTEGER PRIMARY KEY,
+    text TEXT NOT NULL,
+    submitter TEXT,
+    ts INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS rate (
+    k TEXT PRIMARY KEY,
+    n INTEGER NOT NULL,
+    exp INTEGER NOT NULL
+);

@@ -1,791 +1,254 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://arena-submissions.cchops89.workers.dev; frame-src 'self'; base-uri 'none'; form-action 'none'">
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <meta name="description" content="$GAME - Arena Survivor v0.00. The game that evolves.">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" content="$GAME - the game that evolves. An arena survivor that rewrites itself every day from player ideas.">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="$GAME - Arena Survivor v0.00">
-    <meta property="og:description" content="The game that evolves. We changed the game. Now help us change it again.">
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="$GAME - Arena Survivor v0.00">
-    <meta name="twitter:description" content="The game that evolves. We changed the game. Now help us change it again.">
-    <title>$GAME - Arena Survivor v0.00</title>
+    <meta property="og:title" content="$GAME - the game that evolves">
+    <meta property="og:description" content="An arena survivor that rewrites itself every day. Survive a minute, then tell it what to become.">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="$GAME - the game that evolves">
+    <meta name="twitter:description" content="An arena survivor that rewrites itself every day. Survive a minute, then tell it what to become.">
+    <title>$GAME - the game that evolves</title>
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            -webkit-touch-callout: none;
-            -webkit-user-select: none;
-            user-select: none;
+        :root {
+            --bg: #111;
+            --panel: rgba(0,0,0,0.8);
+            --line: #333;
+            --text: #e0e0e0;
+            --dim: #777;
+            --faint: #444;
+            --green: #90ee90;
+            --green2: #4ade80;
+            --gold: #ffd166;
+            --red: #ef4444;
         }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html, body { background: var(--bg); }
 
         body {
-            background: #111;
             font-family: 'Courier New', monospace;
-            overflow: hidden;
-            height: 100vh;
-            height: 100dvh;
+            color: var(--text);
+            min-height: 100vh;
+            min-height: 100dvh;
             display: flex;
             justify-content: center;
-            align-items: center;
-            color: #e0e0e0;
+            align-items: flex-start;
+            padding: 16px 0;
         }
 
-        #pageContainer {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            width: 100%;
-            max-width: 1500px;
-        }
+        button { font-family: inherit; }
 
-        #mainContent {
+        #page {
             display: flex;
-            flex-direction: row;
             gap: 20px;
             align-items: flex-start;
             justify-content: center;
+            width: 100%;
+            max-width: 1440px;
+            padding: 0 16px;
         }
 
-        /* ========== GAME CONTAINER ========== */
-        #gameContainer {
-            position: relative;
-            width: 100%;
-            max-width: 800px;
-            aspect-ratio: 800 / 600;
-            background: #0a0a0a;
-            border: 2px solid rgba(255,255,255,0.15);
-            border-top: none;
-            border-radius: 0;
-            overflow: hidden;
+        .panel {
+            background: var(--panel);
+            border: 2px solid var(--line);
+            border-radius: 8px;
+            padding: 18px 16px;
+            font-size: 12px;
+            color: #ccc;
         }
 
-        #gameCanvas {
-            width: 100%;
-            height: 100%;
-            display: block;
-            touch-action: none;
+        .panel-label {
+            font-size: 11px;
+            letter-spacing: 2px;
+            color: #666;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--line);
         }
 
-        /* ========== MC BAR (ABOVE GAME) ========== */
-        #mcBar {
-            width: 100%;
-            max-width: 800px;
-            text-align: center;
+        /* ========== CENTER ========== */
+        #center { width: 100%; max-width: 800px; flex-shrink: 1; }
+
+        #topBar {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
             background: rgba(0,0,0,0.85);
-            padding: clamp(6px,1.2vw,10px) 0;
-            border-radius: 8px 8px 0 0;
             border: 1px solid rgba(144,238,144,0.25);
             border-bottom: none;
+            border-radius: 8px 8px 0 0;
+            padding: 8px 14px;
+        }
+
+        #topBar h1 {
             font-size: clamp(16px,3.5vw,22px);
-            font-weight: bold;
-            color: #90ee90;
+            color: var(--green);
             letter-spacing: 2px;
             text-shadow: 0 0 12px rgba(144,238,144,0.4);
         }
 
-        #mcBar .mc-label {
-            font-size: clamp(8px,1.8vw,10px);
-            color: #666;
-            letter-spacing: 3px;
-            text-transform: uppercase;
-            text-shadow: none;
-            display: block;
-            margin-bottom: 1px;
-        }
+        #topBar .tag { font-size: clamp(9px,2vw,11px); color: #666; letter-spacing: 2px; margin-left: 10px; }
+        #liveVersion { font-size: 11px; color: #888; border: 1px solid #555; border-radius: 10px; padding: 1px 8px; white-space: nowrap; }
 
-        /* ========== HUD ========== */
-        #hud {
-            position: absolute;
-            top: 8px; left: 8px; right: 8px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background: rgba(0,0,0,0.7);
-            padding: clamp(5px,1.2vw,10px) clamp(8px,1.5vw,14px);
-            border-radius: 6px;
-            border: 1px solid rgba(255,255,255,0.2);
-            font-size: clamp(11px,2.5vw,16px);
-            pointer-events: none;
-            z-index: 10;
-        }
-
-        .hud-left { flex: 1; text-align: left; }
-        .hud-right { flex: 1; text-align: right; }
-
-        #hpDisplay { color: #ff6b6b; }
-
-        /* ========== XP BAR ========== */
-        #xpBarContainer {
-            position: absolute;
-            top: 48px; left: 8px; right: 8px;
-            height: 16px;
-            background: rgba(0,0,0,0.6);
-            border: 1px solid rgba(255,255,255,0.2);
-            border-radius: 3px;
-            overflow: hidden;
-            z-index: 10;
-            pointer-events: none;
-        }
-
-        #xpBarFill {
-            height: 100%;
-            width: 0%;
-            background: linear-gradient(90deg, #22c55e, #4ade80);
-            transition: width 0.2s ease;
-        }
-
-        #xpBarText {
-            position: absolute;
-            inset: 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 10px;
-            font-weight: bold;
-            text-shadow: 1px 1px 2px #000;
-        }
-
-        /* ========== OVERLAYS ========== */
-        .overlay {
-            position: absolute;
-            inset: 0;
-            background: rgba(0,0,0,0.92);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            z-index: 100;
-            padding: 20px;
+        #archiveBanner {
+            display: none;
+            background: rgba(255,209,102,0.1);
+            border: 1px solid rgba(255,209,102,0.4);
+            border-bottom: none;
+            color: var(--gold);
+            font-size: 12px;
+            padding: 6px 14px;
             text-align: center;
         }
 
-        .overlay.hidden { display: none !important; }
-
-        .overlay h1 {
-            font-size: clamp(32px,8vw,56px);
-            margin-bottom: 8px;
-            letter-spacing: 4px;
-        }
-
-        .overlay h2 {
-            font-size: clamp(22px,5vw,34px);
-            margin-bottom: 12px;
-        }
-
-        .overlay .subtitle {
-            font-size: clamp(12px,3vw,18px);
-            color: #888;
-            margin-bottom: 4px;
-        }
-
-        .overlay .version-tag {
-            font-size: clamp(10px,2.5vw,13px);
-            color: #555;
-            margin-bottom: 16px;
-            font-style: italic;
-        }
-
-        .final-stats {
-            font-size: clamp(14px,3.5vw,20px);
-            line-height: 1.8;
-            margin-bottom: 16px;
-        }
-
-        #highScoreMsg {
-            color: #ffd700;
-            font-size: clamp(16px,4vw,24px);
-            font-weight: bold;
-            margin-bottom: 16px;
-            animation: pulse 0.6s ease-in-out infinite alternate;
-        }
-
-        @keyframes pulse {
-            from { opacity: 0.6; }
-            to { opacity: 1; }
-        }
-
-        .game-btn {
-            padding: 12px 40px;
-            font-size: clamp(16px,4vw,22px);
-            background: transparent;
-            color: #90ee90;
-            border: 2px solid #90ee90;
-            border-radius: 6px;
+        #archiveBanner button {
+            background: none;
+            border: none;
+            color: var(--green);
+            text-decoration: underline;
             cursor: pointer;
-            font-family: 'Courier New', monospace;
-            font-weight: bold;
-            transition: all 0.15s;
-            margin-top: 8px;
+            font-size: 12px;
         }
 
-        .game-btn:hover {
-            background: #90ee90;
-            color: #000;
-        }
-
-        /* ========== LEVEL UP ========== */
-        #upgradeChoices {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
+        #frameWrap {
+            position: relative;
             width: 100%;
-            max-width: 350px;
-            margin-top: 12px;
+            aspect-ratio: 800 / 600;
+            border: 2px solid rgba(255,255,255,0.15);
+            border-top: none;
+            background: #0a0a0a;
+            overflow: hidden;
         }
 
-        .upgrade-btn {
-            display: block;
-            width: 100%;
-            padding: 14px 18px;
-            background: rgba(255,255,255,0.05);
-            color: #e0e0e0;
-            border: 2px solid rgba(255,255,255,0.25);
-            border-radius: 8px;
-            cursor: pointer;
-            font-family: 'Courier New', monospace;
-            text-align: left;
-            transition: all 0.15s;
-        }
+        #gameFrame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
 
-        .upgrade-btn:hover {
-            background: rgba(144,238,144,0.15);
-            border-color: #90ee90;
-        }
-
-        .upgrade-name {
-            font-size: clamp(14px,3.5vw,18px);
-            font-weight: bold;
-            color: #90ee90;
-            margin-bottom: 4px;
-        }
-
-        .upgrade-desc {
-            font-size: clamp(11px,2.8vw,13px);
-            color: #999;
-        }
-
-        /* ========== MUTE BUTTON ========== */
-        #muteBtn {
-            position: absolute;
-            bottom: 12px; right: 12px;
-            width: 44px; height: 44px;
-            padding: 0;
-            border-radius: 50%;
-            font-size: 20px;
-            background: rgba(0,0,0,0.6);
-            color: #e0e0e0;
-            border: 2px solid rgba(255,255,255,0.25);
-            cursor: pointer;
-            z-index: 150;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        /* ========== FOOTER BAR ========== */
-        #footerBar {
-            width: 100%;
-            max-width: 800px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 8px 14px;
+        #latestStrip {
             background: rgba(0,0,0,0.85);
             border: 1px solid rgba(255,255,255,0.1);
             border-top: none;
             border-radius: 0 0 8px 8px;
-            font-size: clamp(9px,2.2vw,12px);
-        }
-
-        #footerBar a {
-            color: #90ee90;
-            text-decoration: none;
-        }
-
-        #footerBar a:hover { text-decoration: underline; }
-
-        .contract-addr {
-            color: #777;
-            font-size: clamp(7px,1.8vw,10px);
-        }
-
-        /* ========== TIMELINE PANEL ========== */
-        #timelinePanel {
-            width: 220px;
-            min-width: 220px;
-            background: rgba(0,0,0,0.8);
-            border: 2px solid #333;
-            border-radius: 8px;
-            padding: 20px 16px;
-            color: #ccc;
+            padding: 8px 14px;
             font-size: 12px;
-            max-height: 600px;
-            overflow-y: auto;
-        }
-
-        .timeline-header {
-            font-size: 11px;
-            letter-spacing: 2px;
-            color: #666;
-            text-transform: uppercase;
-            margin-bottom: 16px;
-            padding-bottom: 10px;
-            border-bottom: 1px solid #333;
-        }
-
-        /* --- Major entries --- */
-        .timeline-major {
-            position: relative;
-            padding-left: 20px;
-            margin-bottom: 6px;
-        }
-
-        .timeline-major::before {
-            content: '';
-            position: absolute;
-            left: 4px;
-            top: 10px;
-            bottom: -6px;
-            width: 2px;
-            background: #333;
-        }
-
-        .timeline-major:last-child::before {
-            background: linear-gradient(to bottom, #333, transparent);
-        }
-
-        .timeline-major::after {
-            content: '';
-            position: absolute;
-            left: 0;
-            top: 6px;
-            width: 10px;
-            height: 10px;
-            border-radius: 50%;
-            background: #444;
-            border: 2px solid #555;
-        }
-
-        .timeline-major.current::after {
-            background: #90ee90;
-            border-color: #90ee90;
-            box-shadow: 0 0 8px rgba(144,238,144,0.4);
-        }
-
-        .timeline-major.future::after {
-            background: transparent;
-            border: 2px dashed #2a2a2a;
-        }
-
-        .timeline-major.future::before {
-            background: none;
-            border-left: 2px dashed #2a2a2a;
-        }
-
-        .major-version {
-            font-size: 13px;
-            font-weight: bold;
             color: #888;
-            margin-bottom: 1px;
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            align-items: center;
         }
 
-        .timeline-major.current .major-version {
-            color: #90ee90;
-        }
+        #latestStrip .v { color: var(--green); font-weight: bold; }
+        #latestStrip a { color: var(--green); text-decoration: none; }
+        #latestStrip a:hover { text-decoration: underline; }
 
-        .timeline-major.future .major-version {
-            color: #2a2a2a;
-        }
+        /* ========== TIMELINE ========== */
+        #timelinePanel { width: 240px; min-width: 240px; max-height: 760px; overflow-y: auto; }
 
-        .major-version a {
-            color: inherit;
-            text-decoration: none;
-            border-bottom: 1px dashed #555;
-            transition: all 0.15s;
-        }
+        .tl-item { position: relative; padding: 0 0 14px 18px; }
+        .tl-item::before { content: ''; position: absolute; left: 4px; top: 12px; bottom: 0; width: 2px; background: var(--line); }
+        .tl-item:last-child::before { display: none; }
+        .tl-item::after { content: ''; position: absolute; left: 0; top: 4px; width: 8px; height: 8px; border-radius: 50%; background: #444; border: 1px solid #555; }
+        .tl-item.major::after { width: 10px; height: 10px; left: -1px; top: 3px; }
+        .tl-item.live::after { background: var(--green); border-color: var(--green); box-shadow: 0 0 8px rgba(144,238,144,0.5); }
+        .tl-item.future::after { background: transparent; border: 1px dashed #333; }
 
-        .major-version a:hover {
-            color: #90ee90;
-            border-bottom-color: #90ee90;
-        }
-
-        .major-title {
-            font-size: 12px;
-            color: #aaa;
-            margin-bottom: 2px;
-        }
-
-        .timeline-major.future .major-title {
-            color: #2a2a2a;
-        }
-
-        .major-desc {
-            font-size: 10px;
-            color: #555;
-            line-height: 1.4;
-            font-style: italic;
-        }
-
-        .timeline-major.future .major-desc {
-            color: #222;
-        }
-
-        .major-play-tag {
-            display: inline-block;
-            font-size: 8px;
-            color: #90ee90;
+        .tl-head { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
+        .tl-v { font-size: 12px; font-weight: bold; color: #999; }
+        .tl-item.live .tl-v { color: var(--green); }
+        .tl-item.future .tl-v { color: #333; }
+        .tl-live { font-size: 8px; letter-spacing: 1px; color: var(--green); opacity: 0.7; text-transform: uppercase; margin-left: 4px; }
+        .tl-play {
+            font-size: 9px;
+            color: var(--green);
+            background: none;
             border: 1px solid rgba(144,238,144,0.3);
             border-radius: 3px;
-            padding: 1px 5px;
-            margin-left: 4px;
+            padding: 1px 6px;
+            cursor: pointer;
             letter-spacing: 1px;
-            text-transform: uppercase;
-            vertical-align: middle;
         }
+        .tl-play:hover { background: rgba(144,238,144,0.15); }
+        .tl-title { font-size: 12px; color: #bbb; margin: 2px 0; }
+        .tl-sum { font-size: 10px; color: #666; line-height: 1.45; }
+        .tl-credit { font-size: 10px; color: var(--gold); margin-top: 3px; }
+        .tl-meta { font-size: 9px; color: #444; margin-top: 3px; }
 
-        .major-current-tag {
-            display: inline-block;
-            font-size: 8px;
-            color: #90ee90;
-            letter-spacing: 1px;
-            text-transform: uppercase;
-            vertical-align: middle;
-            margin-left: 4px;
-            opacity: 0.6;
-        }
+        /* ========== RIGHT PANEL ========== */
+        #evolvePanel { width: 300px; min-width: 300px; display: flex; flex-direction: column; gap: 16px; }
 
-        /* --- Minor entries (nested under major) --- */
-        .timeline-minors {
-            padding-left: 20px;
-            margin-bottom: 16px;
-            position: relative;
-        }
-
-        .timeline-minors::before {
-            content: '';
-            position: absolute;
-            left: 4px;
-            top: 0;
-            bottom: 0;
-            width: 2px;
-            background: #333;
-        }
-
-        .timeline-major.future + .timeline-minors::before {
-            background: none;
-            border-left: 2px dashed #2a2a2a;
-        }
-
-        .timeline-minor {
-            position: relative;
-            padding-left: 14px;
-            margin-bottom: 8px;
-        }
-
-        .timeline-minor::after {
-            content: '';
-            position: absolute;
-            left: 0;
-            top: 5px;
-            width: 5px;
-            height: 5px;
-            border-radius: 50%;
-            background: #333;
-        }
-
-        .timeline-minor.current::after {
-            background: #90ee90;
-            box-shadow: 0 0 4px rgba(144,238,144,0.3);
-        }
-
-        .timeline-minor.future::after {
-            background: transparent;
-            border: 1px dashed #2a2a2a;
-        }
-
-        .minor-version {
-            font-size: 10px;
-            color: #555;
-        }
-
-        .timeline-minor.current .minor-version {
-            color: #90ee90;
-        }
-
-        .timeline-minor.future .minor-version {
-            color: #2a2a2a;
-        }
-
-        .minor-text {
-            font-size: 9px;
-            color: #444;
-            font-style: italic;
-        }
-
-        .timeline-minor.future .minor-text {
-            color: #222;
-        }
-
-        /* ========== GROWTH SECTION ========== */
-        .growth-section {
-            margin-top: 16px;
-            padding-top: 14px;
-            border-top: 1px solid #333;
-        }
-
-        .plant-visual {
-            text-align: center;
-            font-family: 'Courier New', monospace;
-            line-height: 1.15;
-            font-size: 18px;
-            color: #90ee90;
-            margin-bottom: 12px;
-            min-height: 60px;
-            display: flex;
-            align-items: flex-end;
-            justify-content: center;
-            animation: plantBreathe 2.5s ease-in-out infinite;
-        }
-
-        @keyframes plantBreathe {
-            0%, 100% { transform: scale(1); filter: drop-shadow(0 0 6px rgba(144,238,144,0.3)); }
-            50% { transform: scale(1.12); filter: drop-shadow(0 0 20px rgba(144,238,144,0.8)) drop-shadow(0 0 40px rgba(144,238,144,0.3)); }
-        }
-
-        .plant-visual pre {
-            margin: 0;
-            font-family: inherit;
-            font-size: inherit;
-            color: inherit;
-        }
-
-        .growth-status {
-            text-align: center;
-            font-size: 18px;
-            color: #90ee90;
+        #clock { text-align: center; }
+        #clockTime {
+            font-size: 26px;
+            color: var(--green);
             font-weight: bold;
-            letter-spacing: 3px;
-            text-transform: uppercase;
-            margin-bottom: 14px;
-            animation: statusPulse 1.8s ease-in-out infinite;
-        }
-
-        @keyframes statusPulse {
-            0%, 100% { text-shadow: 0 0 8px rgba(144,238,144,0.3), 0 0 2px rgba(144,238,144,0.2); opacity: 0.8; }
-            50% { text-shadow: 0 0 20px rgba(144,238,144,0.9), 0 0 40px rgba(144,238,144,0.4), 0 0 60px rgba(144,238,144,0.15); opacity: 1; }
-        }
-
-        .growth-bar-container {
-            width: 100%;
-            margin-bottom: 6px;
-        }
-
-        .growth-bar-fill {
-            height: 8px;
-            background: linear-gradient(90deg, #22c55e, #4ade80, #90ee90);
-            border-radius: 4px;
-            width: 2%;
-            transition: width 0.6s ease;
-            animation: barGlow 1.5s ease-in-out infinite;
-        }
-
-        @keyframes barGlow {
-            0%, 100% { box-shadow: 0 0 6px rgba(144,238,144,0.4), 0 0 2px rgba(144,238,144,0.6) inset; }
-            50% { box-shadow: 0 0 16px rgba(144,238,144,0.9), 0 0 30px rgba(144,238,144,0.4), 0 0 3px rgba(144,238,144,0.8) inset; }
-        }
-
-        .growth-bar-labels {
-            display: flex;
-            justify-content: space-between;
-            font-size: 8px;
-            color: #444;
-            margin-top: 3px;
-        }
-
-        .growth-powered {
-            text-align: center;
-            font-size: 10px;
-            color: #90ee90;
-            margin-top: 14px;
-            font-style: italic;
-            opacity: 0.7;
-        }
-
-        /* ========== MOBILE CHANGELOG ========== */
-        #mobileChangelog {
-            display: none;
-            width: 100%;
-            max-width: 800px;
-            padding: 8px 14px;
-            background: rgba(0,0,0,0.6);
-            border: 1px solid rgba(255,255,255,0.08);
-            border-top: none;
-            font-size: 10px;
-            color: #555;
-            overflow-x: auto;
-            white-space: nowrap;
-        }
-
-        .changelog-item {
-            display: inline-block;
-            margin-right: 20px;
-        }
-
-        .changelog-item .cl-version {
-            color: #90ee90;
-            font-weight: bold;
-        }
-
-        .changelog-item .cl-text {
-            color: #666;
-        }
-
-        .changelog-dot {
-            display: inline-block;
-            color: #333;
-            margin-right: 20px;
-        }
-
-        /* ========== GROWTH PANEL (RIGHT) ========== */
-        #votingPanel {
-            position: relative;
-            width: 280px;
-            min-width: 280px;
-            background: rgba(0,0,0,0.8);
-            border: 2px solid #333;
-            border-radius: 8px;
-            padding: 20px;
-            color: #ccc;
-            font-size: 13px;
-        }
-
-        .panel-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 20px;
-            padding-bottom: 12px;
-            border-bottom: 1px solid #333;
-        }
-
-        .panel-header h3 {
-            font-size: 16px;
             letter-spacing: 2px;
-            color: #e0e0e0;
+            text-shadow: 0 0 14px rgba(144,238,144,0.5);
+            margin: 4px 0 6px;
         }
+        #clockNote { font-size: 10px; color: #666; line-height: 1.5; }
 
-        .version-badge {
-            font-size: 10px;
-            padding: 2px 8px;
-            border: 1px solid #555;
-            border-radius: 10px;
-            color: #888;
-        }
-
-        .vote-section-label {
-            font-size: 11px;
-            color: #666;
-            margin-bottom: 12px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-
-        /* Score gate */
-        .score-gate-msg {
-            text-align: center;
-            font-size: 14px;
-            color: #888;
-            margin-bottom: 16px;
-            line-height: 1.5;
-        }
-        .score-gate-msg .score-target {
-            color: #e0e0e0;
-            font-weight: bold;
-            font-size: 16px;
-        }
-
-        .lock-icon {
+        .idea {
             display: flex;
+            gap: 10px;
+            align-items: flex-start;
+            padding: 7px 0;
+            border-bottom: 1px solid #1c1c1c;
+        }
+        .idea:last-child { border-bottom: none; }
+        .idea-vote {
+            display: flex;
+            flex-direction: column;
             align-items: center;
-            justify-content: center;
-            font-size: 48px;
-            margin: 16px 0;
-            transition: all 0.4s ease;
+            min-width: 34px;
+            background: none;
+            border: 1px solid #333;
+            border-radius: 5px;
+            color: #999;
+            cursor: pointer;
+            padding: 2px 0;
+            font-size: 11px;
         }
-        .lock-icon.locked {
-            filter: drop-shadow(0 0 12px #ef4444) drop-shadow(0 0 24px rgba(239,68,68,0.4));
-        }
-        .lock-icon.unlocked {
-            filter: drop-shadow(0 0 12px #4ade80) drop-shadow(0 0 24px rgba(74,222,128,0.4));
-            animation: unlockPulse 1.5s ease-in-out;
-        }
-        @keyframes unlockPulse {
-            0% { transform: scale(1); }
-            30% { transform: scale(1.3); }
-            60% { transform: scale(0.95); }
-            100% { transform: scale(1); }
-        }
+        .idea-vote:hover:not(:disabled) { border-color: var(--green); color: var(--green); }
+        .idea-vote:disabled { cursor: default; border-color: rgba(144,238,144,0.4); color: var(--green); }
+        .idea-vote .arrow { font-size: 10px; line-height: 1; }
+        .idea-text { font-size: 12px; color: #aaa; line-height: 1.4; word-break: break-word; }
+        .idea-meta { font-size: 9px; color: #444; margin-top: 2px; }
+        .idea.top .idea-text { color: #ddd; }
+        .idea.top .idea-meta { color: var(--gold); }
+        .empty { font-size: 11px; color: #444; font-style: italic; }
 
-        .score-progress-bar {
-            height: 6px;
-            background: #1a1a1a;
-            border-radius: 3px;
-            overflow: hidden;
-            margin: 12px 0 6px;
-        }
-        .score-progress-fill {
-            height: 100%;
-            background: linear-gradient(90deg, #ef4444, #f97316, #4ade80);
-            border-radius: 3px;
-            transition: width 0.5s ease;
-            width: 0%;
-        }
-        .score-progress-label {
-            font-size: 10px;
-            color: #555;
-            display: flex;
-            justify-content: space-between;
-        }
+        /* Gate */
+        .gate-msg { font-size: 12px; color: #888; line-height: 1.5; margin-bottom: 8px; }
+        .gate-msg b { color: var(--text); }
+        .bar { height: 6px; background: #1a1a1a; border-radius: 3px; overflow: hidden; margin: 6px 0 4px; }
+        .bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--red), #f97316, var(--green2)); transition: width 0.4s ease; }
+        .bar-labels { display: flex; justify-content: space-between; font-size: 10px; color: #555; margin-bottom: 10px; }
 
-        /* Locked textarea overlay */
-        .submit-box {
-            position: relative;
-        }
-        .submit-box.locked .submit-idea-area,
-        .submit-box.locked .submit-idea-btn {
-            pointer-events: none;
-            opacity: 0.15;
-        }
-
-        .submit-idea-area {
+        #submitBox.locked textarea, #submitBox.locked button { opacity: 0.15; pointer-events: none; }
+        #ideaInput {
             width: 100%;
-            min-height: 70px;
+            min-height: 64px;
             background: #111;
             border: 1px solid #333;
             border-radius: 6px;
             color: #ccc;
             font-family: inherit;
             font-size: 13px;
-            padding: 10px;
+            padding: 9px;
             resize: vertical;
-            box-sizing: border-box;
-            margin-bottom: 10px;
+            margin-bottom: 8px;
         }
-        .submit-idea-area:focus {
-            outline: none;
-            border-color: #4ade80;
-        }
-        .submit-idea-area::placeholder {
-            color: #444;
-        }
-
-        .submit-idea-btn {
+        #ideaInput:focus { outline: none; border-color: var(--green2); }
+        #ideaInput::placeholder { color: #444; }
+        #submitBtn {
             width: 100%;
-            padding: 10px 0;
-            background: linear-gradient(90deg, #4ade80, #22c55e);
+            padding: 9px 0;
+            background: linear-gradient(90deg, var(--green2), #22c55e);
             color: #000;
             font-weight: bold;
             font-size: 13px;
@@ -795,1454 +258,471 @@
             cursor: pointer;
             text-transform: uppercase;
         }
-        .submit-idea-btn:hover {
-            opacity: 0.85;
-        }
+        #submitBtn:hover { opacity: 0.85; }
+        #submitFeedback { font-size: 11px; color: var(--green2); text-align: center; margin-top: 8px; min-height: 14px; }
+        #submitFeedback.err { color: var(--red); }
+        .char-count { font-size: 9px; color: #444; text-align: right; margin: -6px 0 6px; }
 
-        .submit-feedback {
-            text-align: center;
+        .how { font-size: 10px; color: #555; line-height: 1.6; }
+        .how b { color: #888; font-weight: normal; }
+
+        #footer {
+            display: flex;
+            justify-content: space-between;
             font-size: 11px;
-            color: #4ade80;
-            margin-top: 8px;
-            display: none;
-        }
-
-        .unlocked-msg {
-            text-align: center;
-            font-size: 12px;
-            color: #4ade80;
-            margin-bottom: 12px;
-            display: none;
-        }
-
-        .recent-ideas {
-            margin-top: 14px;
-            padding-top: 12px;
-            border-top: 1px solid #222;
-        }
-        .recent-ideas-label {
-            font-size: 10px;
             color: #555;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            margin-bottom: 8px;
+            padding: 10px 2px 0;
         }
-        .recent-idea-item {
-            font-size: 12px;
-            color: #777;
-            padding: 4px 0;
-            border-bottom: 1px solid #1a1a1a;
-        }
+        #footer a { color: var(--green); text-decoration: none; }
+        #footer a:hover { text-decoration: underline; }
 
-        .vote-timer {
-            text-align: center;
-            font-size: 12px;
-            color: #555;
-            margin: 16px 0 12px;
-            padding-top: 12px;
-            border-top: 1px solid #333;
-        }
-
-        .vote-stats {
-            text-align: center;
-            font-size: 11px;
-            color: #444;
-            margin-bottom: 16px;
-        }
-
-/* ========== MOBILE TOUCH CONTROLS ========== */
-        #mobileControls {
-            position: absolute;
-            bottom: 0; left: 0; right: 0;
-            height: 180px;
+        /* Toast */
+        #toast {
+            position: fixed;
+            left: 50%;
+            bottom: 24px;
+            transform: translateX(-50%) translateY(120px);
+            background: #0f1a0f;
+            border: 1px solid var(--green2);
+            color: var(--green);
+            padding: 12px 18px;
+            border-radius: 8px;
+            font-size: 13px;
+            box-shadow: 0 0 24px rgba(74,222,128,0.3);
+            transition: transform 0.35s ease, opacity 0.35s ease;
+            opacity: 0;
             pointer-events: none;
-            z-index: 120;
+            z-index: 1000;
+            max-width: calc(100vw - 32px);
+            text-align: center;
         }
-
-        #joystickZone {
-            position: absolute;
-            bottom: 20px;
-            left: 20px;
-            width: 140px;
-            height: 140px;
-            pointer-events: all;
-        }
-
-        #joystickBase {
-            width: 120px;
-            height: 120px;
-            border-radius: 50%;
-            background: rgba(255,255,255,0.08);
-            border: 2px solid rgba(255,255,255,0.2);
-            position: absolute;
-            top: 10px; left: 10px;
-        }
-
-        #joystickKnob {
-            width: 46px;
-            height: 46px;
-            border-radius: 50%;
-            background: rgba(255,255,255,0.25);
-            border: 2px solid rgba(255,255,255,0.4);
-            position: absolute;
-            top: 47px;
-            left: 47px;
-            transition: none;
-        }
+        #toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
 
         /* ========== RESPONSIVE ========== */
-        @media (min-width: 1451px) {
-            #timelinePanel { display: block; }
-            #mobileChangelog { display: none; }
+        @media (max-width: 1400px) {
+            #page { flex-wrap: wrap; }
+            #center { order: 0; }
+            #evolvePanel { order: 1; }
+            #timelinePanel { order: 2; }
         }
 
-        @media (max-width: 1450px) {
-            #timelinePanel { display: none; }
-            #mobileChangelog { display: block; }
+        @media (max-width: 1400px) and (min-width: 1150px) {
+            #timelinePanel { width: calc(800px + 320px); max-width: calc(100vw - 32px); max-height: none; }
         }
 
-        @media (max-width: 1150px) {
-            #votingPanel { display: none; }
-        }
-
-        @media (max-width: 820px) {
-            #mobileChangelog {
-                max-width: 100vw;
-                border-radius: 0;
-            }
-        }
-
-        @media (max-width: 820px) {
-            #gameContainer {
-                max-width: 100vw;
-                border-radius: 0;
-            }
-            #footerBar {
-                max-width: 100vw;
-                border-radius: 0;
-            }
-        }
-
-        @media (hover: none) and (pointer: coarse) {
-            #mobileControls { display: block !important; }
-        }
-
-        @media (hover: hover) and (pointer: fine) {
-            #mobileControls { display: none !important; }
+        @media (max-width: 1149px) {
+            body { padding: 0 0 16px; }
+            #page { flex-direction: column; align-items: center; padding: 0; gap: 14px; }
+            #center { max-width: 100%; }
+            #topBar, #latestStrip { border-radius: 0; }
+            #frameWrap { border-left: none; border-right: none; }
+            #footer { padding: 10px 16px 0; }
+            #evolvePanel, #timelinePanel { width: calc(100% - 32px); min-width: 0; max-width: 800px; max-height: none; }
         }
     </style>
 </head>
 <body>
-    <div id="pageContainer">
-        <div id="mainContent">
-            <!-- Evolution Timeline -->
-            <div id="timelinePanel">
-                <div class="timeline-header">Evolution</div>
+    <div id="page">
+        <!-- Evolution timeline -->
+        <aside id="timelinePanel" class="panel">
+            <div class="panel-label">Evolution</div>
+            <div id="timeline"><div class="empty">loading history...</div></div>
+        </aside>
 
-                <!-- ===== v0.00 — THE SEED (current major) ===== -->
-                <div class="timeline-major current">
-                    <div class="major-version">v0.00 <span class="major-current-tag">playing now</span></div>
-                    <div class="major-title">the seed</div>
-                    <div class="major-desc">a circle that shoots. the arena. the beginning of something.</div>
-                </div>
-                <div class="timeline-minors">
-                    <div class="timeline-minor current">
-                        <div class="minor-version">v0.01</div>
-                        <div class="minor-text">first patch — you are here</div>
-                    </div>
-                    <div class="timeline-minor future">
-                        <div class="minor-version">v0.02</div>
-                        <div class="minor-text">???</div>
-                    </div>
-                    <div class="timeline-minor future">
-                        <div class="minor-version">v0.03</div>
-                    </div>
-                </div>
+        <!-- Game -->
+        <main id="center">
+            <div id="topBar">
+                <div><h1 style="display:inline">$GAME</h1><span class="tag">THE GAME THAT EVOLVES</span></div>
+                <span id="liveVersion">v-.--</span>
+            </div>
+            <div id="archiveBanner">playing archived <span id="archiveV"></span> &middot; <button id="backToLive">back to the live version</button></div>
+            <div id="frameWrap">
+                <iframe id="gameFrame" title="$GAME" sandbox="allow-scripts" allow="autoplay" referrerpolicy="no-referrer"></iframe>
+            </div>
+            <div id="latestStrip">
+                <span id="latestText">&nbsp;</span>
+            </div>
+            <div id="footer">
+                <a href="https://x.com/thejpegjunkie" target="_blank" rel="noopener">@thejpegjunkie</a>
+                <a href="https://github.com/cchops89/the-game" target="_blank" rel="noopener">every version is on github</a>
+            </div>
+        </main>
 
-                <!-- ===== v1.00 — FIRST EVOLUTION ===== -->
-                <div class="timeline-major future">
-                    <div class="major-version">v1.00 <span class="major-play-tag" style="opacity:0.2;">playable</span></div>
-                    <div class="major-title">???</div>
-                    <div class="major-desc">the game done changed.</div>
-                </div>
-                <div class="timeline-minors">
-                    <div class="timeline-minor future">
-                        <div class="minor-version">v1.01</div>
-                    </div>
-                </div>
-
-                <!-- ===== v2.00 ===== -->
-                <div class="timeline-major future">
-                    <div class="major-version">v2.00 <span class="major-play-tag" style="opacity:0.2;">playable</span></div>
-                    <div class="major-title">???</div>
-                    <div class="major-desc">we changed the game. again.</div>
-                </div>
-                <div class="timeline-minors">
-                    <div class="timeline-minor future">
-                        <div class="minor-version">v2.01</div>
-                    </div>
-                </div>
-
-                <!-- ===== v3.00 ===== -->
-                <div class="timeline-major future">
-                    <div class="major-version">v3.00</div>
-                    <div class="major-title">???</div>
-                </div>
-
+        <!-- Evolve panel -->
+        <aside id="evolvePanel">
+            <div class="panel" id="clock">
+                <div class="panel-label">Next mutation</div>
+                <div id="clockTime">--:--:--</div>
+                <div id="clockNote">the bot builds the top-voted idea. no ideas? it studies how people play and decides for itself.</div>
             </div>
 
-            <!-- Game -->
-            <div>
-                <!-- MC Bar (above game) -->
-                <div id="mcBar">
-                    <span class="mc-label">$GAME</span>
-                    <span id="marketCap">N/A</span>
-                </div>
+            <div class="panel">
+                <div class="panel-label">Ideas in the queue</div>
+                <div id="ideas"><div class="empty">loading...</div></div>
+            </div>
 
-                <div id="gameContainer">
-                    <canvas id="gameCanvas" width="800" height="600"></canvas>
-
-                    <!-- HUD -->
-                    <div id="hud">
-                        <div class="hud-left"><span id="hpDisplay"></span></div>
-                        <div class="hud-right">Score: <span id="scoreDisplay">0</span></div>
-                    </div>
-
-                    <!-- XP Bar -->
-                    <div id="xpBarContainer">
-                        <div id="xpBarFill"></div>
-                        <div id="xpBarText">Lv <span id="levelDisplay">1</span></div>
-                    </div>
-
-                    <!-- Start Screen -->
-                    <div id="startScreen" class="overlay">
-                        <h1>$GAME</h1>
-                        <p class="subtitle">v0.00</p>
-                        <p class="version-tag">the game that evolves</p>
-                        <button class="game-btn" id="startBtn">START</button>
-                        <p style="margin-top:16px;font-size:11px;color:#444;">best: <span id="bestScoreStart">0</span></p>
-                    </div>
-
-                    <!-- Level Up Screen -->
-                    <div id="levelUpScreen" class="overlay hidden">
-                        <h2>LEVEL UP</h2>
-                        <div id="upgradeChoices"></div>
-                    </div>
-
-                    <!-- Game Over Screen -->
-                    <div id="gameOverScreen" class="overlay hidden">
-                        <h1>GAME OVER</h1>
-                        <div class="final-stats">
-                            Survived: <span id="finalTime">0</span>s<br>
-                            Enemies: <span id="finalKills">0</span><br>
-                            Score: <span id="finalScore">0</span>
-                        </div>
-                        <p id="highScoreMsg" class="hidden">NEW HIGH SCORE!</p>
-                        <button class="game-btn" id="restartBtn">PLAY AGAIN</button>
-                        <p style="margin-top:12px;font-size:11px;color:#444;">best: <span id="bestScoreEnd">0</span></p>
-                    </div>
-
-                    <!-- Mobile Touch Controls -->
-                    <div id="mobileControls" style="display:none;">
-                        <div id="joystickZone">
-                            <div id="joystickBase"></div>
-                            <div id="joystickKnob"></div>
-                        </div>
-                    </div>
-
-                    <!-- Mute -->
-                    <button id="muteBtn">&#x1f50a;</button>
-                </div>
-
-                <!-- Footer -->
-                <div id="footerBar">
-                    <a href="https://pump.fun/" target="_blank" rel="noopener">
-                        BUY $GAME <span class="contract-addr">CA: PLACEHOLDER</span>
-                    </a>
-                    <a href="https://x.com/thejpegjunkie" target="_blank" rel="noopener">
-                        @thejpegjunkie
-                    </a>
-                </div>
-                <!-- Mobile Changelog -->
-                <div id="mobileChangelog">
-                    <span class="changelog-item"><span class="cl-version">v0.00</span> <span class="cl-text">the seed — a circle that shoots</span></span>
-                    <span class="changelog-dot">&rarr;</span>
-                    <span class="changelog-item"><span class="cl-version">v1.00</span> <span class="cl-text">??? — the game done changed</span></span>
-                    <span class="changelog-dot">&rarr;</span>
-                    <span class="changelog-item"><span class="cl-version">v2.00</span> <span class="cl-text">??? — we changed it again</span></span>
-                    <span class="changelog-dot">&rarr;</span>
-                    <span class="changelog-item"><span class="cl-version">v3.00</span> <span class="cl-text">???</span></span>
+            <div class="panel">
+                <div class="panel-label">Evolve the game</div>
+                <div class="gate-msg" id="gateMsg">Survive <b>60 seconds</b> in one run to earn a say in what it becomes.</div>
+                <div class="bar"><div class="bar-fill" id="gateFill"></div></div>
+                <div class="bar-labels"><span id="gateNow">best 0s</span><span>60s</span></div>
+                <div id="submitBox" class="locked">
+                    <textarea id="ideaInput" maxlength="280" placeholder="What should the game become next?"></textarea>
+                    <div class="char-count"><span id="charCount">0</span>/280</div>
+                    <button id="submitBtn">Submit idea</button>
+                    <div id="submitFeedback"></div>
                 </div>
             </div>
 
-            <!-- Growth Panel -->
-            <div id="votingPanel">
-                <div class="panel-header">
-                    <h3>EVOLVE THE GAME</h3>
-                    <span class="version-badge">v0.00</span>
-                </div>
-
-                <div class="score-gate-msg" id="scoreGateMsg">
-                    Score <span class="score-target">690</span> to unlock<br>the evolution engine
-                </div>
-
-                <div class="lock-icon locked" id="lockIcon">&#x1f512;</div>
-
-                <div class="score-progress-bar">
-                    <div class="score-progress-fill" id="scoreProgressFill"></div>
-                </div>
-                <div class="score-progress-label">
-                    <span id="scoreProgressCurrent">0</span>
-                    <span>690</span>
-                </div>
-
-                <div class="unlocked-msg" id="unlockedMsg">You earned this. Tell us what to build.</div>
-
-                <div class="submit-box locked" id="submitBox">
-                    <textarea id="ideaInput" class="submit-idea-area" placeholder="What should the game become next?" maxlength="500"></textarea>
-                    <button class="submit-idea-btn" id="submitIdeaBtn">SUBMIT IDEA</button>
-                </div>
-                <div class="submit-feedback" id="submitFeedback">Opening GitHub to submit your idea...</div>
-                <div class="recent-ideas" id="recentIdeas">
-                    <div class="recent-ideas-label">Player ideas</div>
-                    <div id="recentIdeasList"><div class="recent-idea-item" style="color:#444;font-style:italic;">Play to unlock. Shape what comes next.</div></div>
-                </div>
-                <div style="font-size:9px;color:#444;text-align:center;margin-top:12px;font-style:italic;">your ideas become code. the game evolves.</div>
-
-                <!-- Growth -->
-                <div class="growth-section">
-                    <div class="plant-visual" id="plantVisual"><pre>  🌱
- ─┴─</pre></div>
-                    <div class="growth-status" id="growthStatus">seed</div>
-                    <div class="growth-bar-container">
-                        <div class="growth-bar-fill" id="growthBarFill"></div>
-                        <div class="growth-bar-labels">
-                            <span>$0</span>
-                            <span>$5M+</span>
-                        </div>
-                    </div>
-                    <div class="growth-powered">price goes up. game evolves faster.</div>
-                </div>
+            <div class="panel how">
+                <div class="panel-label">How it works</div>
+                <b>1.</b> you play, you vote, you submit ideas.<br>
+                <b>2.</b> once a day an AI reads the top idea plus how everyone's runs went, and rewrites the game.<br>
+                <b>3.</b> a bot plays every new build. if it crashes, breaks, or turns unfair, it never ships.<br>
+                <b>4.</b> every version stays playable in the timeline.
             </div>
-        </div>
+        </aside>
     </div>
 
+    <div id="toast"></div>
+
     <script>
-    // ================================================================
-    // $GAME - Arena Survivor v0.00
-    // ================================================================
+    const API = 'https://arena-submissions.cchops89.workers.dev';
+    const UNLOCK_SECONDS = 60;
+    const STORE_KEY = 'evo_store_v1';
 
-    // ==================== CONFIG ====================
-    const CFG = {
-        W: 800,
-        H: 600,
-        // Arena inset
-        AX: 10, AY: 72, AW: 780, AH: 518,
-        // Player
-        P_SIZE: 22,
-        P_SPEED: 200,
-        P_HP: 5,
-        // Combat
-        ATTACK_RATE: 0.45,
-        PROJ_SPEED: 350,
-        PROJ_SIZE: 5,
-        PROJ_DMG: 1,
-        PROJ_RANGE: 380,
-        // Enemies
-        E_SPAWN_INIT: 1.8,
-        E_SPAWN_MIN: 0.25,
-        E_SPEED_BASE: 80,
-        E_SIZE: 18,
-        // Difficulty
-        RAMP_TIME: 45,
-        // XP
-        XP_PER_KILL: 10,
-        XP_BASE: 50,
-        XP_SCALE: 1.4,
-        // Invincibility frames
-        IFRAMES: 0.8,
-        // DexScreener
-        TOKEN_CA: 'PLACEHOLDER_CA',
-        MC_INTERVAL: 30000
-    };
+    const frame = document.getElementById('gameFrame');
+    let evo = null;
+    let playing = null;         // version entry currently in the frame
+    let frameLoads = 0;
+    let bestRunTime = 0;
 
-    // ==================== SKETCH HELPERS ====================
-    // Seeded wobble so shapes don't jitter every frame
-    const wobbleCache = {};
-    let wobbleId = 0;
-
-    function getWobble(id, count, amount) {
-        if (!wobbleCache[id]) {
-            const arr = [];
-            for (let i = 0; i < count; i++) arr.push((Math.random() - 0.5) * amount);
-            wobbleCache[id] = arr;
-        }
-        return wobbleCache[id];
+    // ---------- local persistence ----------
+    function readJSON(key, fallback) {
+        try { const v = JSON.parse(localStorage.getItem(key)); return v == null ? fallback : v; } catch (e) { return fallback; }
+    }
+    function writeJSON(key, value) {
+        try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
     }
 
-    function nextWobbleId() { return ++wobbleId; }
+    const gameStore = readJSON(STORE_KEY, {});
+    // Carry the pre-evolution high score forward
+    try {
+        const legacy = parseInt(localStorage.getItem('gameArenaHS'), 10);
+        if (legacy && !gameStore.hs) { gameStore.hs = legacy; writeJSON(STORE_KEY, gameStore); }
+    } catch (e) {}
 
-    function sketchCircle(cx, cy, r, color, lw, wid) {
-        const seg = 20;
-        const w = wid ? getWobble(wid, seg + 1, 1.2) : null;
-        ctx.strokeStyle = color;
-        ctx.lineWidth = lw;
-        ctx.beginPath();
-        for (let i = 0; i <= seg; i++) {
-            const a = (i / seg) * Math.PI * 2;
-            const wobble = w ? w[i] : (Math.random() - 0.5) * 1.2;
-            const px = cx + Math.cos(a) * (r + wobble);
-            const py = cy + Math.sin(a) * (r + wobble);
-            i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
-        }
-        ctx.stroke();
+    const myIdeas = readJSON('evo_my_ideas', []);
+    const myVotes = readJSON('evo_my_votes', []);
+    const seenShipped = readJSON('evo_seen_shipped', []);
+    bestRunTime = readJSON('evo_best_time', 0);
+
+    // ---------- game frame ----------
+    function loadVersion(entry) {
+        playing = entry;
+        frameLoads = 0;
+        const live = entry.v === evo.current;
+        const file = live ? 'game.html' : entry.file;
+        frame.src = file + '?v=' + encodeURIComponent(entry.v);
+        document.getElementById('archiveBanner').style.display = live ? 'none' : 'block';
+        document.getElementById('archiveV').textContent = entry.v;
+        renderTimeline();
     }
 
-    function sketchBlob(cx, cy, r, color, lw, wid) {
-        const pts = 10;
-        const w = wid ? getWobble(wid, pts + 1, 2.5) : null;
-        ctx.strokeStyle = color;
-        ctx.lineWidth = lw;
-        ctx.beginPath();
-        for (let i = 0; i <= pts; i++) {
-            const a = (i / pts) * Math.PI * 2;
-            const wobble = w ? w[i] : (Math.random() - 0.5) * 2.5;
-            const px = cx + Math.cos(a) * (r + wobble);
-            const py = cy + Math.sin(a) * (r + wobble);
-            i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
-        }
-        ctx.closePath();
-        ctx.stroke();
-    }
-
-    function sketchTriangle(cx, cy, size, color, lw, angle, wid) {
-        const w = wid ? getWobble(wid, 6, 1.5) : null;
-        ctx.strokeStyle = color;
-        ctx.lineWidth = lw;
-        ctx.beginPath();
-        for (let i = 0; i < 3; i++) {
-            const a = angle + (i / 3) * Math.PI * 2 - Math.PI / 2;
-            const wobble = w ? w[i] : (Math.random() - 0.5) * 1.5;
-            const px = cx + Math.cos(a) * (size + wobble);
-            const py = cy + Math.sin(a) * (size + wobble);
-            i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
-        }
-        ctx.closePath();
-        ctx.stroke();
-    }
-
-    function sketchRect(x, y, w, h, color, lw) {
-        ctx.strokeStyle = color;
-        ctx.lineWidth = lw;
-        const wo = () => (Math.random() - 0.5) * 0.8;
-        ctx.beginPath();
-        ctx.moveTo(x + wo(), y + wo());
-        ctx.lineTo(x + w + wo(), y + wo());
-        ctx.lineTo(x + w + wo(), y + h + wo());
-        ctx.lineTo(x + wo(), y + h + wo());
-        ctx.closePath();
-        ctx.stroke();
-    }
-
-    function sketchLine(x1, y1, x2, y2, color, lw) {
-        ctx.strokeStyle = color;
-        ctx.lineWidth = lw;
-        const wo = () => (Math.random() - 0.5) * 0.6;
-        ctx.beginPath();
-        ctx.moveTo(x1 + wo(), y1 + wo());
-        ctx.lineTo(x2 + wo(), y2 + wo());
-        ctx.stroke();
-    }
-
-    // ==================== CANVAS ====================
-    const canvas = document.getElementById('gameCanvas');
-    const ctx = canvas.getContext('2d');
-
-    // ==================== STATE ====================
-    let gameState = 'menu'; // menu | playing | levelUp | gameOver
-    let score = 0;
-    let kills = 0;
-    let gameTime = 0;
-    let highScore = parseInt(localStorage.getItem('gameArenaHS')) || 0;
-    let lastTime = 0;
-    let iframeCooldown = 0;
-
-    document.getElementById('bestScoreStart').textContent = highScore;
-
-    // Player
-    let player = {};
-    // Arrays
-    let enemies = [];
-    let projectiles = [];
-    let xpGems = [];
-    let particles = [];
-    // Timers
-    let attackTimer = 0;
-    let spawnTimer = 0;
-    let spawnRate = CFG.E_SPAWN_INIT;
-    // Background doodles (pre-generated)
-    let bgDoodles = [];
-
-    function resetPlayer() {
-        player = {
-            x: CFG.W / 2, y: CFG.H / 2,
-            vx: 0, vy: 0,
-            size: CFG.P_SIZE,
-            hp: CFG.P_HP, maxHp: CFG.P_HP,
-            level: 1, xp: 0,
-            xpNext: CFG.XP_BASE,
-            speed: CFG.P_SPEED,
-            atkRate: CFG.ATTACK_RATE,
-            projSpeed: CFG.PROJ_SPEED,
-            dmg: CFG.PROJ_DMG,
-            projCount: 1,
-            range: CFG.PROJ_RANGE,
-            regen: 0,
-            wid: nextWobbleId()
-        };
-    }
-
-    function resetGame() {
-        resetPlayer();
-        enemies = [];
-        projectiles = [];
-        xpGems = [];
-        particles = [];
-        score = 0;
-        kills = 0;
-        gameTime = 0;
-        attackTimer = 0;
-        spawnTimer = 0;
-        spawnRate = CFG.E_SPAWN_INIT;
-        iframeCooldown = 0;
-        generateBgDoodles();
-        updateHUD();
-        updateXPBar();
-    }
-
-    function generateBgDoodles() {
-        bgDoodles = [];
-        for (let i = 0; i < 30; i++) {
-            bgDoodles.push({
-                x: CFG.AX + Math.random() * CFG.AW,
-                y: CFG.AY + Math.random() * CFG.AH,
-                type: Math.floor(Math.random() * 4),
-                size: 3 + Math.random() * 8,
-                wid: nextWobbleId()
-            });
-        }
-    }
-
-    // ==================== INPUT ====================
-    const keys = {};
-
-    document.addEventListener('keydown', e => {
-        keys[e.code] = true;
-        if (e.code === 'Space') e.preventDefault();
-    });
-    document.addEventListener('keyup', e => { keys[e.code] = false; });
-
-    // Mobile joystick
-    let joyActive = false;
-    let joyOriginX = 0, joyOriginY = 0;
-    let joyX = 0, joyY = 0;
-    let joyTouchId = null;
-
-    function setupTouch() {
-        const zone = document.getElementById('joystickZone');
-        const knob = document.getElementById('joystickKnob');
-
-        zone.addEventListener('touchstart', e => {
-            e.preventDefault();
-            const t = e.changedTouches[0];
-            const rect = zone.getBoundingClientRect();
-            joyOriginX = rect.left + rect.width / 2;
-            joyOriginY = rect.top + rect.height / 2;
-            joyX = 0; joyY = 0;
-            joyActive = true;
-            joyTouchId = t.identifier;
-        }, { passive: false });
-
-        zone.addEventListener('touchmove', e => {
-            e.preventDefault();
-            if (!joyActive) return;
-            const t = Array.from(e.touches).find(t => t.identifier === joyTouchId);
-            if (!t) return;
-            let dx = t.clientX - joyOriginX;
-            let dy = t.clientY - joyOriginY;
-            const dist = Math.sqrt(dx * dx + dy * dy);
-            const maxD = 40;
-            if (dist > maxD) { dx = (dx / dist) * maxD; dy = (dy / dist) * maxD; }
-            joyX = dx / maxD;
-            joyY = dy / maxD;
-            knob.style.left = (47 + dx) + 'px';
-            knob.style.top = (47 + dy) + 'px';
-        }, { passive: false });
-
-        const endJoy = e => {
-            e.preventDefault();
-            for (const t of e.changedTouches) {
-                if (t.identifier === joyTouchId) {
-                    joyActive = false;
-                    joyX = 0; joyY = 0;
-                    knob.style.left = '47px';
-                    knob.style.top = '47px';
-                }
-            }
-        };
-        zone.addEventListener('touchend', endJoy, { passive: false });
-        zone.addEventListener('touchcancel', endJoy, { passive: false });
-    }
-
-    // ==================== UPGRADES ====================
-    const UPGRADES = [
-        { name: '+20% Speed', desc: 'Move faster to dodge enemies', apply: p => { p.speed *= 1.2; } },
-        { name: '+50% Damage', desc: 'Hit harder', apply: p => { p.dmg *= 1.5; } },
-        { name: '+30% Fire Rate', desc: 'Shoot more often', apply: p => { p.atkRate *= 0.7; } },
-        { name: '+1 Projectile', desc: 'Fire an additional shot', apply: p => { p.projCount += 1; } },
-        { name: '+30% Range', desc: 'Projectiles travel further', apply: p => { p.range *= 1.3; } },
-        { name: '+2 Max HP', desc: 'More health to survive', apply: p => { p.maxHp += 2; p.hp += 2; } },
-        { name: '+0.5 HP/s Regen', desc: 'Slowly heal over time', apply: p => { p.regen += 0.5; } },
-        { name: '+25% Proj Speed', desc: 'Faster projectiles', apply: p => { p.projSpeed *= 1.25; } }
-    ];
-
-    function showLevelUp() {
-        gameState = 'levelUp';
-        const container = document.getElementById('upgradeChoices');
-        container.innerHTML = '';
-
-        // Pick 3 random unique upgrades
-        const indices = [];
-        while (indices.length < 3) {
-            const idx = Math.floor(Math.random() * UPGRADES.length);
-            if (!indices.includes(idx)) indices.push(idx);
-        }
-
-        indices.forEach(idx => {
-            const u = UPGRADES[idx];
-            const btn = document.createElement('button');
-            btn.className = 'upgrade-btn';
-            btn.innerHTML = `<div class="upgrade-name">${u.name}</div><div class="upgrade-desc">${u.desc}</div>`;
-            btn.onclick = () => {
-                u.apply(player);
-                document.getElementById('levelUpScreen').classList.add('hidden');
-                gameState = 'playing';
-                updateHUD();
-            };
-            container.appendChild(btn);
-        });
-
-        document.getElementById('levelUpScreen').classList.remove('hidden');
-        playLevelUpSound();
-    }
-
-    // ==================== PLAYER UPDATE ====================
-    function updatePlayer(dt) {
-        let ix = 0, iy = 0;
-
-        if (keys['KeyA'] || keys['ArrowLeft']) ix -= 1;
-        if (keys['KeyD'] || keys['ArrowRight']) ix += 1;
-        if (keys['KeyW'] || keys['ArrowUp']) iy -= 1;
-        if (keys['KeyS'] || keys['ArrowDown']) iy += 1;
-
-        if (joyActive) {
-            const deadZone = 0.15;
-            if (Math.abs(joyX) > deadZone) ix = joyX;
-            if (Math.abs(joyY) > deadZone) iy = joyY;
-        }
-
-        const mag = Math.sqrt(ix * ix + iy * iy);
-        if (mag > 1) { ix /= mag; iy /= mag; }
-
-        player.x += ix * player.speed * dt;
-        player.y += iy * player.speed * dt;
-
-        // Clamp to arena
-        const hs = player.size / 2;
-        player.x = Math.max(CFG.AX + hs, Math.min(CFG.AX + CFG.AW - hs, player.x));
-        player.y = Math.max(CFG.AY + hs, Math.min(CFG.AY + CFG.AH - hs, player.y));
-
-        // Regen
-        if (player.regen > 0) {
-            player.hp = Math.min(player.maxHp, player.hp + player.regen * dt);
-        }
-
-        // Iframe timer
-        if (iframeCooldown > 0) iframeCooldown -= dt;
-
-        // Auto-attack
-        attackTimer -= dt;
-        if (attackTimer <= 0 && enemies.length > 0) {
-            fireProjectile();
-            attackTimer = player.atkRate;
-        }
-    }
-
-    // ==================== ENEMIES ====================
-    function spawnEnemy() {
-        const edge = Math.floor(Math.random() * 4);
-        let x, y;
-        const pad = 30;
-
-        if (edge === 0) { x = CFG.AX + Math.random() * CFG.AW; y = CFG.AY - pad; }
-        else if (edge === 1) { x = CFG.AX + CFG.AW + pad; y = CFG.AY + Math.random() * CFG.AH; }
-        else if (edge === 2) { x = CFG.AX + Math.random() * CFG.AW; y = CFG.AY + CFG.AH + pad; }
-        else { x = CFG.AX - pad; y = CFG.AY + Math.random() * CFG.AH; }
-
-        // More fast enemies as time goes on
-        const fastChance = Math.min(0.5, 0.15 + gameTime / 120);
-        const isFast = Math.random() < fastChance;
-
-        // HP scaling: after 30s, basics get 2hp; after 60s, 3hp
-        const hpBonus = Math.floor(gameTime / 30);
-
-        enemies.push({
-            x, y,
-            size: isFast ? CFG.E_SIZE - 2 : CFG.E_SIZE,
-            hp: (isFast ? 1 : 1) + hpBonus,
-            maxHp: (isFast ? 1 : 1) + hpBonus,
-            speed: isFast ? CFG.E_SPEED_BASE * 1.6 : CFG.E_SPEED_BASE + gameTime * 0.5,
-            type: isFast ? 'fast' : 'basic',
-            color: isFast ? '#ff6b6b' : '#d0d0d0',
-            wid: nextWobbleId(),
-            angle: 0
-        });
-    }
-
-    function updateEnemies(dt) {
-        // Spawn
-        spawnTimer -= dt;
-        if (spawnTimer <= 0) {
-            spawnEnemy();
-            // Sometimes spawn a cluster
-            if (gameTime > 15 && Math.random() < 0.3) spawnEnemy();
-            if (gameTime > 40 && Math.random() < 0.2) spawnEnemy();
-            spawnTimer = spawnRate;
-        }
-
-        // Difficulty ramp
-        const progress = Math.min(1, gameTime / CFG.RAMP_TIME);
-        spawnRate = CFG.E_SPAWN_INIT - (CFG.E_SPAWN_INIT - CFG.E_SPAWN_MIN) * progress;
-
-        for (let i = enemies.length - 1; i >= 0; i--) {
-            const e = enemies[i];
-            const dx = player.x - e.x;
-            const dy = player.y - e.y;
-            const dist = Math.sqrt(dx * dx + dy * dy);
-
-            if (dist > 0) {
-                e.x += (dx / dist) * e.speed * dt;
-                e.y += (dy / dist) * e.speed * dt;
-                e.angle = Math.atan2(dy, dx);
-            }
-
-            // Collision with player
-            const hitDist = (e.size / 2) + (player.size / 2);
-            if (dist < hitDist && iframeCooldown <= 0) {
-                player.hp -= 1;
-                iframeCooldown = CFG.IFRAMES;
-                playHitSound();
-
-                for (let j = 0; j < 6; j++) particles.push(makeDmgParticle(player.x, player.y));
-
-                // Remove enemy on contact
-                enemies.splice(i, 1);
-
-                if (player.hp <= 0) { gameOver(); return; }
-                updateHUD();
-            }
-        }
-    }
-
-    // ==================== PROJECTILES ====================
-    function fireProjectile() {
-        let nearest = null;
-        let nearDist = Infinity;
-
-        for (const e of enemies) {
-            const d = Math.sqrt((e.x - player.x) ** 2 + (e.y - player.y) ** 2);
-            if (d < nearDist) { nearDist = d; nearest = e; }
-        }
-        if (!nearest) return;
-
-        const baseAngle = Math.atan2(nearest.y - player.y, nearest.x - player.x);
-
-        for (let i = 0; i < player.projCount; i++) {
-            const spread = (i - (player.projCount - 1) / 2) * 0.18;
-            const a = baseAngle + spread;
-            projectiles.push({
-                x: player.x, y: player.y,
-                vx: Math.cos(a) * player.projSpeed,
-                vy: Math.sin(a) * player.projSpeed,
-                dmg: player.dmg,
-                dist: 0,
-                maxDist: player.range
-            });
-        }
-
-        playShootSound();
-    }
-
-    function updateProjectiles(dt) {
-        for (let i = projectiles.length - 1; i >= 0; i--) {
-            const p = projectiles[i];
-            const moveX = p.vx * dt;
-            const moveY = p.vy * dt;
-            p.x += moveX;
-            p.y += moveY;
-            p.dist += Math.sqrt(moveX * moveX + moveY * moveY);
-
-            if (p.dist > p.maxDist) { projectiles.splice(i, 1); continue; }
-
-            // Hit enemies
-            let hit = false;
-            for (let j = enemies.length - 1; j >= 0; j--) {
-                const e = enemies[j];
-                const d = Math.sqrt((p.x - e.x) ** 2 + (p.y - e.y) ** 2);
-                if (d < (CFG.PROJ_SIZE + e.size / 2)) {
-                    e.hp -= p.dmg;
-                    hit = true;
-
-                    // Hit particles
-                    for (let k = 0; k < 4; k++) particles.push(makeHitParticle(p.x, p.y));
-
-                    if (e.hp <= 0) {
-                        killEnemy(j);
-                    }
-                    break;
-                }
-            }
-            if (hit) projectiles.splice(i, 1);
-        }
-    }
-
-    // ==================== KILL / XP ====================
-    function killEnemy(idx) {
-        const e = enemies[idx];
-        kills++;
-        score += 10;
-
-        // XP gem
-        xpGems.push({
-            x: e.x, y: e.y,
-            value: CFG.XP_PER_KILL,
-            age: 0
-        });
-
-        // Particles
-        for (let i = 0; i < 10; i++) particles.push(makeKillParticle(e.x, e.y));
-
-        enemies.splice(idx, 1);
-        playKillSound();
-        updateHUD();
-    }
-
-    function updateXPGems(dt) {
-        for (let i = xpGems.length - 1; i >= 0; i--) {
-            const g = xpGems[i];
-            g.age += dt;
-
-            // Magnetic pull
-            const dx = player.x - g.x;
-            const dy = player.y - g.y;
-            const dist = Math.sqrt(dx * dx + dy * dy);
-
-            if (dist < 100) {
-                const pull = 250;
-                g.x += (dx / dist) * pull * dt;
-                g.y += (dy / dist) * pull * dt;
-            }
-
-            // Collect
-            if (dist < player.size / 2 + 10) {
-                player.xp += g.value;
-                xpGems.splice(i, 1);
-                playCollectSound();
-
-                if (player.xp >= player.xpNext) {
-                    player.level++;
-                    player.xp -= player.xpNext;
-                    player.xpNext = Math.floor(CFG.XP_BASE * Math.pow(CFG.XP_SCALE, player.level - 1));
-                    showLevelUp();
-                }
-                updateXPBar();
-                continue;
-            }
-
-            // Expire
-            if (g.age > 12) xpGems.splice(i, 1);
-        }
-    }
-
-    // ==================== PARTICLES ====================
-    function makeDmgParticle(x, y) {
-        const a = Math.random() * Math.PI * 2;
-        const s = 60 + Math.random() * 80;
-        return { x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 0.4, max: 0.4, color: '#ff6b6b' };
-    }
-
-    function makeHitParticle(x, y) {
-        const a = Math.random() * Math.PI * 2;
-        const s = 40 + Math.random() * 60;
-        return { x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 0.3, max: 0.3, color: '#fff' };
-    }
-
-    function makeKillParticle(x, y) {
-        const a = Math.random() * Math.PI * 2;
-        const s = 80 + Math.random() * 100;
-        return { x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 0.6, max: 0.6, color: '#90ee90' };
-    }
-
-    function updateParticles(dt) {
-        for (let i = particles.length - 1; i >= 0; i--) {
-            const p = particles[i];
-            p.x += p.vx * dt;
-            p.y += p.vy * dt;
-            p.vx *= 0.95;
-            p.vy *= 0.95;
-            p.life -= dt;
-            if (p.life <= 0) particles.splice(i, 1);
-        }
-    }
-
-    // ==================== DRAW ====================
-    function draw() {
-        // Background
-        ctx.fillStyle = '#0a0a0a';
-        ctx.fillRect(0, 0, CFG.W, CFG.H);
-
-        // Arena border
-        sketchRect(CFG.AX, CFG.AY, CFG.AW, CFG.AH, 'rgba(255,255,255,0.12)', 1.5);
-
-        // Background doodles
-        ctx.globalAlpha = 0.06;
-        for (const d of bgDoodles) {
-            if (d.type === 0) sketchCircle(d.x, d.y, d.size, '#fff', 1, d.wid);
-            else if (d.type === 1) sketchBlob(d.x, d.y, d.size, '#fff', 1, d.wid);
-            else if (d.type === 2) sketchTriangle(d.x, d.y, d.size, '#fff', 1, 0, d.wid);
-            else {
-                sketchLine(d.x - d.size, d.y, d.x + d.size, d.y, '#fff', 1);
-                sketchLine(d.x, d.y - d.size, d.x, d.y + d.size, '#fff', 1);
-            }
-        }
-        ctx.globalAlpha = 1;
-
-        // XP gems
-        for (const g of xpGems) {
-            const pulse = Math.sin(Date.now() / 150 + g.x) * 0.2 + 0.8;
-            const s = 6 * pulse;
-            ctx.shadowBlur = 10;
-            ctx.shadowColor = '#4ade80';
-            ctx.fillStyle = '#4ade80';
-            ctx.beginPath();
-            ctx.moveTo(g.x, g.y - s);
-            ctx.lineTo(g.x + s * 0.7, g.y);
-            ctx.lineTo(g.x, g.y + s);
-            ctx.lineTo(g.x - s * 0.7, g.y);
-            ctx.closePath();
-            ctx.fill();
-            ctx.shadowBlur = 0;
-        }
-
-        // Projectiles
-        for (const p of projectiles) {
-            ctx.shadowBlur = 6;
-            ctx.shadowColor = '#90ee90';
-            sketchCircle(p.x, p.y, CFG.PROJ_SIZE, '#90ee90', 2);
-            ctx.shadowBlur = 0;
-
-            // Trail
-            ctx.strokeStyle = 'rgba(144,238,144,0.25)';
-            ctx.lineWidth = 1.5;
-            ctx.beginPath();
-            ctx.moveTo(p.x, p.y);
-            ctx.lineTo(p.x - p.vx * 0.03, p.y - p.vy * 0.03);
-            ctx.stroke();
-        }
-
-        // Enemies
-        for (const e of enemies) {
-            ctx.save();
-            ctx.translate(e.x, e.y);
-            const wiggle = Math.sin(Date.now() / 180 + e.wid) * 0.06;
-            ctx.rotate(wiggle);
-
-            if (e.type === 'fast') {
-                sketchTriangle(0, 0, e.size * 0.7, e.color, 2, e.angle, e.wid);
-                // Eyes
-                ctx.fillStyle = '#000';
-                ctx.beginPath();
-                ctx.arc(-3, -2, 1.5, 0, Math.PI * 2);
-                ctx.arc(3, -2, 1.5, 0, Math.PI * 2);
-                ctx.fill();
-            } else {
-                sketchBlob(0, 0, e.size / 2, e.color, 2, e.wid);
-                // Eyes
-                ctx.fillStyle = '#000';
-                ctx.beginPath();
-                ctx.arc(-4, -3, 2, 0, Math.PI * 2);
-                ctx.arc(4, -3, 2, 0, Math.PI * 2);
-                ctx.fill();
-
-                // HP bar if hp > 1
-                if (e.maxHp > 1) {
-                    const bw = e.size;
-                    const bh = 3;
-                    const by = -e.size / 2 - 8;
-                    ctx.fillStyle = 'rgba(255,0,0,0.4)';
-                    ctx.fillRect(-bw / 2, by, bw, bh);
-                    ctx.fillStyle = 'rgba(255,100,100,0.8)';
-                    ctx.fillRect(-bw / 2, by, bw * (e.hp / e.maxHp), bh);
-                }
-            }
-
-            ctx.restore();
-        }
-
-        // Player
-        const pAlpha = (iframeCooldown > 0 && Math.floor(Date.now() / 80) % 2 === 0) ? 0.3 : 1;
-        ctx.globalAlpha = pAlpha;
-        ctx.save();
-        ctx.translate(player.x, player.y);
-
-        // Body
-        sketchCircle(0, 0, player.size / 2, '#e0e0e0', 2.5, player.wid);
-
-        // Eyes
-        ctx.fillStyle = '#e0e0e0';
-        ctx.beginPath();
-        ctx.arc(-5, -4, 2.5, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.beginPath();
-        ctx.arc(5, -4, 2.5, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Pupils
-        ctx.fillStyle = '#0a0a0a';
-        ctx.beginPath();
-        ctx.arc(-4.5, -3.5, 1.2, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.beginPath();
-        ctx.arc(5.5, -3.5, 1.2, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Smile
-        ctx.strokeStyle = '#e0e0e0';
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.arc(0, 1, 6, 0.2, Math.PI - 0.2);
-        ctx.stroke();
-
-        ctx.restore();
-        ctx.globalAlpha = 1;
-
-        // Particles
-        for (const p of particles) {
-            const alpha = p.life / p.max;
-            ctx.globalAlpha = alpha;
-            ctx.strokeStyle = p.color;
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            ctx.moveTo(p.x, p.y);
-            ctx.lineTo(p.x - p.vx * 0.025, p.y - p.vy * 0.025);
-            ctx.stroke();
-        }
-        ctx.globalAlpha = 1;
-
-        // Time display (bottom-left of arena)
-        ctx.fillStyle = 'rgba(255,255,255,0.3)';
-        ctx.font = '11px "Courier New", monospace';
-        ctx.textAlign = 'left';
-        ctx.fillText(Math.floor(gameTime) + 's', CFG.AX + 6, CFG.AY + CFG.AH - 6);
-
-        // Version watermark
-        ctx.fillStyle = 'rgba(255,255,255,0.08)';
-        ctx.font = '10px "Courier New", monospace';
-        ctx.textAlign = 'right';
-        ctx.fillText('v0.00', CFG.AX + CFG.AW - 6, CFG.AY + CFG.AH - 6);
-    }
-
-    // ==================== HUD ====================
-    function updateHUD() {
-        // HP hearts
-        let hpStr = '';
-        const fullHearts = Math.floor(player.hp);
-        const hasHalf = player.hp % 1 >= 0.5;
-        for (let i = 0; i < fullHearts; i++) hpStr += '\u2665 ';
-        if (hasHalf) hpStr += '\u2661 ';
-        const empty = Math.floor(player.maxHp) - fullHearts - (hasHalf ? 1 : 0);
-        for (let i = 0; i < empty; i++) hpStr += '\u2661 ';
-
-        document.getElementById('hpDisplay').textContent = hpStr.trim();
-        document.getElementById('scoreDisplay').textContent = score;
-        if (typeof updateScoreGate === 'function') updateScoreGate(score);
-    }
-
-    function updateXPBar() {
-        const pct = player.xpNext > 0 ? (player.xp / player.xpNext) * 100 : 0;
-        document.getElementById('xpBarFill').style.width = pct + '%';
-        document.getElementById('levelDisplay').textContent = player.level;
-    }
-
-    // ==================== GAME OVER ====================
-    function gameOver() {
-        gameState = 'gameOver';
-        stopMusic();
-
-        // Final score includes time
-        score += Math.floor(gameTime);
-
-        document.getElementById('finalTime').textContent = Math.floor(gameTime);
-        document.getElementById('finalKills').textContent = kills;
-        document.getElementById('finalScore').textContent = score;
-
-        if (score > highScore) {
-            highScore = score;
-            localStorage.setItem('gameArenaHS', highScore);
-            document.getElementById('highScoreMsg').classList.remove('hidden');
-        } else {
-            document.getElementById('highScoreMsg').classList.add('hidden');
-        }
-
-        document.getElementById('bestScoreEnd').textContent = highScore;
-        document.getElementById('gameOverScreen').classList.remove('hidden');
-
-        playGameOverSound();
-    }
-
-    // ==================== AUDIO ====================
-    let audioCtx = null;
-    let isMuted = false;
-    let musicGain = null;
-    let musicInterval = null;
-
-    function initAudio() {
-        if (!audioCtx) {
-            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        }
-        if (audioCtx.state === 'suspended') audioCtx.resume();
-    }
-
-    function sfx(freq, freq2, type, dur, vol) {
-        if (isMuted || !audioCtx) return;
-        const osc = audioCtx.createOscillator();
-        const g = audioCtx.createGain();
-        osc.connect(g);
-        g.connect(audioCtx.destination);
-        osc.type = type;
-        const t = audioCtx.currentTime;
-        osc.frequency.setValueAtTime(freq, t);
-        if (freq2 !== freq) osc.frequency.exponentialRampToValueAtTime(freq2, t + dur);
-        g.gain.setValueAtTime(vol, t);
-        g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-        osc.start(t);
-        osc.stop(t + dur);
-    }
-
-    function playShootSound() { sfx(500, 900, 'square', 0.08, 0.1); }
-    function playHitSound() { sfx(200, 60, 'sawtooth', 0.2, 0.18); }
-    function playKillSound() { sfx(523, 800, 'sine', 0.15, 0.14); }
-    function playCollectSound() { sfx(700, 1100, 'sine', 0.1, 0.1); }
-    function playGameOverSound() { sfx(300, 50, 'sawtooth', 0.6, 0.2); }
-
-    function playLevelUpSound() {
-        if (isMuted || !audioCtx) return;
-        const notes = [523, 659, 784, 1047];
-        notes.forEach((f, i) => {
-            const osc = audioCtx.createOscillator();
-            const g = audioCtx.createGain();
-            osc.connect(g); g.connect(audioCtx.destination);
-            osc.type = 'triangle';
-            const t = audioCtx.currentTime + i * 0.1;
-            osc.frequency.setValueAtTime(f, t);
-            g.gain.setValueAtTime(0.12, t);
-            g.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
-            osc.start(t); osc.stop(t + 0.2);
-        });
-    }
-
-    // Background music - dark minor loop
-    function playMusic() {
-        if (isMuted || !audioCtx) return;
-        stopMusic();
-
-        musicGain = audioCtx.createGain();
-        musicGain.gain.setValueAtTime(0.2, audioCtx.currentTime);
-        musicGain.connect(audioCtx.destination);
-
-        const bpm = 130;
-        const bd = 60 / bpm;
-
-        const bassNotes = [130.81, 130.81, 155.56, 196.00, 174.61, 174.61, 155.56, 130.81]; // C3 C3 Eb3 G3 F3 F3 Eb3 C3
-        const melodyNotes = [523.25, 622.25, 523.25, 392.00, 466.16, 392.00, 349.23, 392.00]; // C5 Eb5 C5 G4 Bb4 G4 F4 G4
-
-        function playBar() {
-            if (isMuted || !audioCtx || !musicGain) return;
-            const now = audioCtx.currentTime;
-
-            bassNotes.forEach((f, i) => {
-                const osc = audioCtx.createOscillator();
-                const g = audioCtx.createGain();
-                osc.connect(g); g.connect(musicGain);
-                osc.type = 'sawtooth';
-                const t = now + i * bd;
-                osc.frequency.setValueAtTime(f / 2, t);
-                g.gain.setValueAtTime(0.06, t);
-                g.gain.exponentialRampToValueAtTime(0.001, t + bd * 0.8);
-                osc.start(t); osc.stop(t + bd * 0.8);
-            });
-
-            melodyNotes.forEach((f, i) => {
-                const osc = audioCtx.createOscillator();
-                const g = audioCtx.createGain();
-                osc.connect(g); g.connect(musicGain);
-                osc.type = 'square';
-                const t = now + i * bd;
-                g.gain.setValueAtTime(0.03, t);
-                g.gain.exponentialRampToValueAtTime(0.001, t + bd * 0.6);
-                osc.frequency.setValueAtTime(f, t);
-                osc.start(t); osc.stop(t + bd * 0.6);
-            });
-
-            // Kick hits
-            [0, 2, 4, 6].forEach(i => {
-                const osc = audioCtx.createOscillator();
-                const g = audioCtx.createGain();
-                osc.connect(g); g.connect(musicGain);
-                osc.type = 'sine';
-                const t = now + i * bd;
-                osc.frequency.setValueAtTime(100, t);
-                osc.frequency.exponentialRampToValueAtTime(30, t + 0.08);
-                g.gain.setValueAtTime(0.08, t);
-                g.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
-                osc.start(t); osc.stop(t + 0.1);
-            });
-        }
-
-        playBar();
-        musicInterval = setInterval(playBar, bd * 8 * 1000);
-    }
-
-    function stopMusic() {
-        if (musicInterval) { clearInterval(musicInterval); musicInterval = null; }
-        musicGain = null;
-    }
-
-    document.getElementById('muteBtn').addEventListener('click', e => {
-        e.stopPropagation();
-        initAudio();
-        isMuted = !isMuted;
-        document.getElementById('muteBtn').innerHTML = isMuted ? '&#x1f507;' : '&#x1f50a;';
-        if (isMuted) stopMusic();
-        else if (gameState === 'playing') playMusic();
-    });
-
-    // ==================== DEXSCREENER + GROWTH SYSTEM ====================
-    const GROWTH_TIERS = [
-        { minMC: 0,      name: 'seed',      hours: 168, plant: '  🌱\n ─┴─' },
-        { minMC: 50000,   name: 'sprouting', hours: 96,  plant: '  🌿\n  │\n ─┴─' },
-        { minMC: 250000,  name: 'growing',   hours: 48,  plant: ' 🌿🌿\n  ┃\n  ┃\n ─┻─' },
-        { minMC: 1000000, name: 'thriving',  hours: 24,  plant: '🌳🌿🌳\n  ┃\n  ┃\n  ┃\n ━┻━' },
-        { minMC: 5000000, name: 'erupting',  hours: 12,  plant: '✨🌳✨\n🌿┃🌿\n  ┃\n  ┃\n  ┃\n━━┻━━' }
-    ];
-
-    let currentMC = 0;
-
-    function getGrowthTier(mc) {
-        let tier = GROWTH_TIERS[0];
-        for (let i = GROWTH_TIERS.length - 1; i >= 0; i--) {
-            if (mc >= GROWTH_TIERS[i].minMC) { tier = GROWTH_TIERS[i]; break; }
-        }
-        return tier;
-    }
-
-    function updateGrowthUI(mc) {
-        const tier = getGrowthTier(mc);
-        const tierIndex = GROWTH_TIERS.indexOf(tier);
-
-        // Update plant visual
-        const plantEl = document.getElementById('plantVisual');
-        if (plantEl) plantEl.querySelector('pre').textContent = tier.plant;
-
-        // Update status label
-        const statusEl = document.getElementById('growthStatus');
-        if (statusEl) statusEl.textContent = tier.name;
-
-        // Update growth progress bar (logarithmic scale to $5M)
-        const barEl = document.getElementById('growthBarFill');
-        if (barEl) {
-            const maxMC = 5000000;
-            const pct = mc <= 0 ? 2 : Math.min(100, (Math.log10(mc + 1) / Math.log10(maxMC)) * 100);
-            barEl.style.width = Math.max(2, pct) + '%';
-        }
-    }
-
-    async function fetchMC() {
-        try {
-            const r = await fetch('https://api.dexscreener.com/latest/dex/tokens/' + CFG.TOKEN_CA);
-            const data = await r.json();
-            if (data.pairs && data.pairs.length > 0) {
-                const pair = data.pairs.reduce((a, b) =>
-                    ((a.liquidity?.usd || 0) > (b.liquidity?.usd || 0)) ? a : b
-                );
-                currentMC = pair.marketCap || pair.fdv || 0;
-                document.getElementById('marketCap').textContent = fmtMC(currentMC);
-                updateGrowthUI(currentMC);
-            }
-        } catch (e) {
-            document.getElementById('marketCap').textContent = 'N/A';
-        }
-    }
-
-    function fmtMC(v) {
-        if (v >= 1e9) return '$' + (v / 1e9).toFixed(2) + 'B';
-        if (v >= 1e6) return '$' + (v / 1e6).toFixed(2) + 'M';
-        if (v >= 1e3) return '$' + (v / 1e3).toFixed(2) + 'K';
-        return '$' + v.toFixed(2);
-    }
-
-    // Initialize growth UI at seed tier
-    updateGrowthUI(0);
-
-    fetchMC();
-    setInterval(fetchMC, CFG.MC_INTERVAL);
-
-    // ==================== GAME LOOP ====================
-    function gameLoop(timestamp) {
-        const dt = Math.min((timestamp - lastTime) / 1000, 0.05);
-        lastTime = timestamp;
-
-        if (gameState === 'playing') {
-            gameTime += dt;
-            score = Math.floor(gameTime) + kills * 10;
-
-            updatePlayer(dt);
-            updateEnemies(dt);
-            updateProjectiles(dt);
-            updateXPGems(dt);
-            updateParticles(dt);
-
-            // Continuous HUD update
-            document.getElementById('scoreDisplay').textContent = score;
-        }
-
-        draw();
-        requestAnimationFrame(gameLoop);
-    }
-
-    // ==================== START / RESTART ====================
-    function startGame() {
-        initAudio();
-        resetGame();
-        gameState = 'playing';
-        document.getElementById('startScreen').classList.add('hidden');
-        document.getElementById('gameOverScreen').classList.add('hidden');
-        document.getElementById('levelUpScreen').classList.add('hidden');
-        playMusic();
-    }
-
-    document.getElementById('startBtn').addEventListener('click', startGame);
-    document.getElementById('restartBtn').addEventListener('click', startGame);
-
-    // Also start on any key from menu
-    document.addEventListener('keydown', e => {
-        if (gameState === 'menu' && e.code !== 'Escape') startGame();
-    });
-
-    // Touch to start from menu
-    canvas.addEventListener('touchstart', e => {
-        if (gameState === 'menu') { e.preventDefault(); startGame(); }
-    }, { passive: false });
-
-    // ==================== SUBMISSIONS ====================
-    const GITHUB_REPO = 'cchops89/the-game';
-    const IDEA_STORAGE_KEY = 'game_recent_ideas';
-    const UNLOCK_SCORE = 690;
-    let submissionUnlocked = false;
-
-    function loadRecentIdeas() {
-        try {
-            return JSON.parse(localStorage.getItem(IDEA_STORAGE_KEY)) || [];
-        } catch { return []; }
-    }
-
-    function saveRecentIdeas(ideas) {
-        localStorage.setItem(IDEA_STORAGE_KEY, JSON.stringify(ideas.slice(0, 10)));
-    }
-
-    function renderRecentIdeas() {
-        const list = document.getElementById('recentIdeasList');
-        const ideas = loadRecentIdeas();
-        if (ideas.length === 0) {
-            list.innerHTML = '<div class="recent-idea-item" style="color:#444;font-style:italic;">' +
-                (submissionUnlocked ? 'No ideas yet. You\'re first!' : 'Play to unlock. Shape what comes next.') + '</div>';
+    frame.addEventListener('load', () => {
+        frameLoads++;
+        if (frameLoads > 1) {
+            // The game navigated its own frame somewhere. Game code is never allowed to do that.
+            console.warn('game frame navigated away; reloading');
+            if (playing) loadVersion(playing);
             return;
         }
-        list.innerHTML = ideas.map(idea =>
-            '<div class="recent-idea-item">' + idea.text.replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</div>'
-        ).join('');
+        sendInit();
+        try { frame.focus(); } catch (e) {}
+    });
+
+    function sendInit() {
+        if (frame.contentWindow) frame.contentWindow.postMessage({ type: 'evo:init', store: gameStore }, '*');
     }
 
-    function updateScoreGate(currentScore) {
-        const fill = document.getElementById('scoreProgressFill');
-        const label = document.getElementById('scoreProgressCurrent');
-        const pct = Math.min(100, (currentScore / UNLOCK_SCORE) * 100);
-        fill.style.width = pct + '%';
-        label.textContent = currentScore;
+    window.addEventListener('message', e => {
+        if (e.source !== frame.contentWindow) return;
+        const d = e.data;
+        if (!d || typeof d !== 'object' || typeof d.type !== 'string') return;
 
-        if (!submissionUnlocked && currentScore >= UNLOCK_SCORE) {
-            submissionUnlocked = true;
-            // Unlock animation
-            const lock = document.getElementById('lockIcon');
-            lock.classList.remove('locked');
-            lock.classList.add('unlocked');
-            lock.innerHTML = '&#x1f513;';
+        if (d.type === 'evo:ready') sendInit();
+        else if (d.type === 'evo:store') {
+            if (typeof d.key !== 'string' || !/^[a-z0-9_]{1,32}$/i.test(d.key)) return;
+            let size = 0;
+            try { size = JSON.stringify(d.value).length; } catch (err) { return; }
+            if (size > 4096) return;
+            gameStore[d.key] = d.value;
+            if (JSON.stringify(gameStore).length < 32768) writeJSON(STORE_KEY, gameStore);
+        }
+        else if (d.type === 'evo:progress') {
+            if (typeof d.time === 'number' && isFinite(d.time)) noteRunTime(d.time);
+        }
+        else if (d.type === 'evo:run') {
+            const s = d.stats;
+            if (!s || typeof s !== 'object') return;
+            if (typeof s.time === 'number' && isFinite(s.time)) noteRunTime(s.time);
+            sendTelemetry(s);
+        }
+    });
 
-            document.getElementById('scoreGateMsg').innerHTML = '<span style="color:#4ade80;">UNLOCKED</span>';
-            document.getElementById('unlockedMsg').style.display = 'block';
-            document.getElementById('submitBox').classList.remove('locked');
-            renderRecentIdeas();
+    function noteRunTime(t) {
+        if (t <= bestRunTime) return;
+        bestRunTime = Math.min(9999, Math.floor(t));
+        writeJSON('evo_best_time', bestRunTime);
+        renderGate();
+    }
+
+    function sendTelemetry(s) {
+        if (!playing || !evo) return;
+        const num = (v, max) => (typeof v === 'number' && isFinite(v)) ? Math.max(0, Math.min(max, Math.round(v))) : 0;
+        const str = (v, max) => (typeof v === 'string') ? v.replace(/[^\w .,:'!?+-]/g, '').slice(0, max) : '';
+        const payload = {
+            v: playing.v,
+            time: num(s.time, 100000),
+            kills: num(s.kills, 1000000),
+            level: num(s.level, 10000),
+            score: num(s.score, 100000000),
+            cause: str(s.cause, 24),
+            build: Array.isArray(s.build) ? s.build.slice(0, 16).map(b => str(b, 32)).filter(Boolean) : []
+        };
+        fetch(API + '/run', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), keepalive: true }).catch(() => {});
+    }
+
+    // ---------- timeline ----------
+    function el(tag, cls, text) {
+        const n = document.createElement(tag);
+        if (cls) n.className = cls;
+        if (text != null) n.textContent = text;
+        return n;
+    }
+
+    function renderTimeline() {
+        if (!evo) return;
+        const box = document.getElementById('timeline');
+        box.innerHTML = '';
+
+        const future = el('div', 'tl-item future');
+        const fh = el('div', 'tl-head');
+        fh.appendChild(el('span', 'tl-v', nextVersionLabel()));
+        future.appendChild(fh);
+        future.appendChild(el('div', 'tl-sum', '???'));
+        box.appendChild(future);
+
+        const list = [...evo.versions].reverse();
+        for (const v of list) {
+            const live = v.v === evo.current;
+            const item = el('div', 'tl-item' + (v.type === 'MAJOR' ? ' major' : '') + (live ? ' live' : ''));
+            const head = el('div', 'tl-head');
+            const vv = el('span', 'tl-v', v.v);
+            if (live) vv.appendChild(el('span', 'tl-live', 'live'));
+            head.appendChild(vv);
+            if (!(playing && playing.v === v.v)) {
+                const b = el('button', 'tl-play', 'PLAY');
+                b.onclick = () => loadVersion(v);
+                head.appendChild(b);
+            }
+            item.appendChild(head);
+            if (v.title) item.appendChild(el('div', 'tl-title', v.title));
+            if (v.summary) item.appendChild(el('div', 'tl-sum', v.summary));
+            if (v.credits && v.credits.length) item.appendChild(el('div', 'tl-credit', 'from idea ' + v.credits.map(n => '#' + n).join(', ')));
+            item.appendChild(el('div', 'tl-meta', [v.date, v.by === 'bot' ? 'built by the bot' : 'built by hand'].filter(Boolean).join(' · ')));
+            box.appendChild(item);
         }
     }
 
-    document.getElementById('submitIdeaBtn').addEventListener('click', () => {
-        if (!submissionUnlocked) return;
-        const input = document.getElementById('ideaInput');
+    function nextVersionLabel() {
+        const m = /^v(\d+)\.(\d+)$/.exec(evo.current || 'v0.00');
+        if (!m) return 'next';
+        const minor = parseInt(m[2], 10) + 1;
+        return 'v' + m[1] + '.' + String(minor).padStart(2, '0');
+    }
+
+    function renderLatest() {
+        const v = evo.versions.find(x => x.v === evo.current) || evo.versions[evo.versions.length - 1];
+        const t = document.getElementById('latestText');
+        t.innerHTML = '';
+        t.appendChild(el('span', 'v', v.v));
+        t.appendChild(document.createTextNode(' — ' + (v.title || '') + (v.summary ? ': ' + v.summary : '')));
+        document.getElementById('liveVersion').textContent = v.v + ' live';
+    }
+
+    // ---------- clock ----------
+    function nextMutationAt() {
+        const hour = (evo && evo.schedule && Number.isInteger(evo.schedule.hourUTC)) ? evo.schedule.hourUTC : 17;
+        const now = new Date();
+        const t = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), hour, 0, 0));
+        if (t <= now) t.setUTCDate(t.getUTCDate() + 1);
+        return t;
+    }
+
+    function tickClock() {
+        if (evo && evo.paused) {
+            document.getElementById('clockTime').textContent = 'PAUSED';
+            return;
+        }
+        const ms = nextMutationAt() - new Date();
+        const s = Math.max(0, Math.floor(ms / 1000));
+        const hh = String(Math.floor(s / 3600)).padStart(2, '0');
+        const mm = String(Math.floor(s / 60) % 60).padStart(2, '0');
+        const ss = String(s % 60).padStart(2, '0');
+        document.getElementById('clockTime').textContent = hh + ':' + mm + ':' + ss;
+    }
+
+    // ---------- ideas + votes ----------
+    let ideas = [];
+
+    async function loadIdeas() {
+        try {
+            const r = await fetch(API + '/ideas');
+            if (!r.ok) throw new Error(r.status);
+            const d = await r.json();
+            ideas = Array.isArray(d.ideas) ? d.ideas : [];
+        } catch (e) {
+            ideas = null;
+        }
+        renderIdeas();
+    }
+
+    function renderIdeas() {
+        const box = document.getElementById('ideas');
+        box.innerHTML = '';
+        if (ideas === null) { box.appendChild(el('div', 'empty', 'idea queue is offline right now.')); return; }
+        if (!ideas.length) { box.appendChild(el('div', 'empty', 'no ideas yet. the bot is deciding for itself.')); return; }
+        ideas.slice(0, 8).forEach((idea, i) => {
+            const row = el('div', 'idea' + (i === 0 ? ' top' : ''));
+            const voted = myVotes.includes(idea.n);
+            const btn = el('button', 'idea-vote');
+            btn.appendChild(el('span', 'arrow', '▲'));
+            btn.appendChild(el('span', '', String(idea.votes || 0)));
+            btn.disabled = voted;
+            btn.title = voted ? 'voted' : 'vote for this';
+            btn.onclick = () => vote(idea, btn);
+            row.appendChild(btn);
+            const body = el('div');
+            body.appendChild(el('div', 'idea-text', idea.text));
+            const mine = myIdeas.includes(idea.n) ? ' · yours' : '';
+            body.appendChild(el('div', 'idea-meta', (i === 0 ? 'next up · ' : '') + '#' + idea.n + mine));
+            row.appendChild(body);
+            box.appendChild(row);
+        });
+    }
+
+    async function vote(idea, btn) {
+        btn.disabled = true;
+        try {
+            const r = await fetch(API + '/vote', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ n: idea.n }) });
+            const d = await r.json().catch(() => ({}));
+            if (r.ok || d.error === 'already voted') {
+                if (!myVotes.includes(idea.n)) myVotes.push(idea.n);
+                writeJSON('evo_my_votes', myVotes.slice(-200));
+                if (r.ok) idea.votes = d.votes != null ? d.votes : (idea.votes || 0) + 1;
+                ideas.sort((a, b) => (b.votes || 0) - (a.votes || 0) || a.n - b.n);
+                renderIdeas();
+            } else {
+                btn.disabled = false;
+            }
+        } catch (e) { btn.disabled = false; }
+    }
+
+    // ---------- submissions ----------
+    function renderGate() {
+        const pct = Math.min(100, bestRunTime / UNLOCK_SECONDS * 100);
+        document.getElementById('gateFill').style.width = pct + '%';
+        document.getElementById('gateNow').textContent = 'best ' + bestRunTime + 's';
+        const unlocked = bestRunTime >= UNLOCK_SECONDS;
+        document.getElementById('submitBox').classList.toggle('locked', !unlocked);
+        if (unlocked) document.getElementById('gateMsg').innerHTML = '<span style="color:#4ade80">UNLOCKED.</span> You earned a say. Tell it what to become.';
+    }
+
+    const input = document.getElementById('ideaInput');
+    input.addEventListener('input', () => { document.getElementById('charCount').textContent = input.value.length; });
+    input.addEventListener('keydown', e => {
+        if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); submitIdea(); }
+    });
+    document.getElementById('submitBtn').addEventListener('click', submitIdea);
+
+    let submitting = false;
+    async function submitIdea() {
+        if (submitting || bestRunTime < UNLOCK_SECONDS) return;
         const text = input.value.trim();
-        if (!text) { input.focus(); return; }
-
-        const ideas = loadRecentIdeas();
-        ideas.unshift({ text, ts: Date.now() });
-        saveRecentIdeas(ideas);
-        renderRecentIdeas();
-
-        const title = encodeURIComponent('[Submission] ' + text.slice(0, 80));
-        const body = encodeURIComponent('## Player Submission\n\n' + text + '\n\n---\n*Submitted from the game page*');
-        const url = 'https://github.com/' + GITHUB_REPO + '/issues/new?labels=submission&title=' + title + '&body=' + body;
-        window.open(url, '_blank');
-
         const fb = document.getElementById('submitFeedback');
-        fb.style.display = 'block';
-        input.value = '';
-        setTimeout(() => { fb.style.display = 'none'; }, 3000);
-    });
-
-    document.getElementById('ideaInput').addEventListener('keydown', e => {
-        if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
-            e.preventDefault();
-            document.getElementById('submitIdeaBtn').click();
+        fb.className = '';
+        if (text.length < 8) { fb.textContent = 'say a little more.'; fb.className = 'err'; return; }
+        if (/https?:|www\./i.test(text)) { fb.textContent = 'no links, just the idea.'; fb.className = 'err'; return; }
+        submitting = true;
+        fb.textContent = 'sending...';
+        try {
+            const r = await fetch(API + '/submit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text, best: bestRunTime }) });
+            const d = await r.json().catch(() => ({}));
+            if (r.ok && d.n) {
+                myIdeas.push(d.n);
+                writeJSON('evo_my_ideas', myIdeas.slice(-100));
+                input.value = '';
+                document.getElementById('charCount').textContent = '0';
+                fb.textContent = 'idea #' + d.n + ' is in the queue. get people to vote for it.';
+                loadIdeas();
+            } else {
+                fb.textContent = d.error || 'could not submit right now.';
+                fb.className = 'err';
+            }
+        } catch (e) {
+            fb.textContent = 'could not reach the idea queue.';
+            fb.className = 'err';
         }
+        submitting = false;
+    }
+
+    // ---------- "your idea shipped" ----------
+    function showToast(text) {
+        const t = document.getElementById('toast');
+        t.textContent = text;
+        t.classList.add('show');
+        setTimeout(() => t.classList.remove('show'), 7000);
+    }
+
+    function checkShipped() {
+        for (const v of evo.versions) {
+            for (const n of (v.credits || [])) {
+                if (myIdeas.includes(n) && !seenShipped.includes(n)) {
+                    seenShipped.push(n);
+                    writeJSON('evo_seen_shipped', seenShipped);
+                    showToast('your idea #' + n + ' shipped in ' + v.v + '. go play it.');
+                    return;
+                }
+            }
+        }
+    }
+
+    // ---------- boot ----------
+    async function boot() {
+        try {
+            const r = await fetch('evolution.json?t=' + Date.now());
+            evo = await r.json();
+        } catch (e) {
+            evo = { current: 'v0.01', versions: [{ v: 'v0.01', file: 'game.html', title: '', summary: '' }] };
+        }
+        const live = evo.versions.find(v => v.v === evo.current) || evo.versions[evo.versions.length - 1];
+        loadVersion(live);
+        renderLatest();
+        renderGate();
+        tickClock();
+        setInterval(tickClock, 1000);
+        checkShipped();
+        loadIdeas();
+        setInterval(loadIdeas, 60000);
+    }
+
+    document.getElementById('backToLive').addEventListener('click', () => {
+        const live = evo.versions.find(v => v.v === evo.current);
+        if (live) loadVersion(live);
     });
 
-    renderRecentIdeas();
-
-    // ==================== INIT ====================
-    setupTouch();
-    generateBgDoodles();
-    resetPlayer();
-
-    lastTime = performance.now();
-    requestAnimationFrame(gameLoop);
+    boot();
     </script>
 </body>
 </html>
